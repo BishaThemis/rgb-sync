@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.log
+*.tmp
+rgbsync/config.json
+rgbsync/live_sample.json
+launcher/bin/
+launcher/obj/
+launcher/publish/
+/RGB Sync.exe
+/app.py
+oled_images/
+build/
+dist/

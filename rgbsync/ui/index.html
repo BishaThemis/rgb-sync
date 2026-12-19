@@ -1,0 +1,1460 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>RGB Sync</title>
+<style>
+/* =====================================================================
+   RGB Sync — design tokens
+   ===================================================================== */
+:root {
+  /* surfaces */
+  --bg: #0b0c0f;
+  --rail: #0f1014;
+  --panel: #15171c;
+  --panel-2: #1b1e24;
+  --panel-3: #23272f;
+  --hover: rgba(255,255,255,.045);
+  --press: rgba(255,255,255,.07);
+  --line: rgba(255,255,255,.065);
+  --line-2: rgba(255,255,255,.11);
+  --line-3: rgba(255,255,255,.18);
+  /* text */
+  --text: #ededf1;
+  --text-2: #a6abb7;
+  --text-3: #7c8290;
+  /* accent: base + optional live colour from /api/status */
+  --accent-base: #8b9bff;
+  --live: var(--accent-base);
+  --accent: color-mix(in oklab, var(--live) 45%, var(--accent-base));
+  --accent-soft: color-mix(in oklab, var(--accent) 14%, transparent);
+  --accent-line: color-mix(in oklab, var(--accent) 38%, transparent);
+  --on-accent: #fff;
+  --ok: #3fcf8e;
+  --warn: #f0b429;
+  --bad: #f2555a;
+  --focus: color-mix(in oklab, var(--accent) 80%, white);
+  /* shape */
+  --r-xs: 6px; --r-sm: 8px; --r-md: 11px; --r-lg: 14px; --r-xl: 18px;
+  --shadow-1: 0 1px 0 rgba(255,255,255,.03) inset, 0 1px 2px rgba(0,0,0,.35);
+  --shadow-2: 0 1px 0 rgba(255,255,255,.04) inset, 0 8px 28px rgba(0,0,0,.35), 0 1px 3px rgba(0,0,0,.3);
+  --shadow-pop: 0 12px 40px rgba(0,0,0,.45), 0 2px 8px rgba(0,0,0,.3);
+  /* type */
+  --font: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+  /* motion */
+  --ease: cubic-bezier(.2,.8,.2,1);
+  --t-fast: 120ms; --t-med: 180ms;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f5f6f8; --rail: #eef0f3; --panel: #ffffff; --panel-2: #f7f8fa; --panel-3: #eceef2;
+    --hover: rgba(15,20,30,.045); --press: rgba(15,20,30,.08);
+    --line: rgba(15,20,30,.07); --line-2: rgba(15,20,30,.12); --line-3: rgba(15,20,30,.2);
+    --text: #16181d; --text-2: #545b69; --text-3: #6b7280;
+    --accent-base: #4c5de6;
+    --accent: color-mix(in oklab, var(--live) 35%, var(--accent-base));
+    --ok: #13a065; --warn: #b7791f; --bad: #d63a40;
+    --focus: var(--accent);
+    --shadow-1: 0 1px 2px rgba(15,20,30,.06);
+    --shadow-2: 0 1px 2px rgba(15,20,30,.05), 0 8px 24px rgba(15,20,30,.06);
+    --shadow-pop: 0 12px 40px rgba(15,20,30,.16), 0 2px 8px rgba(15,20,30,.08);
+    color-scheme: light;
+  }
+}
+
+/* =====================================================================
+   Base
+   ===================================================================== */
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 400 13.5px/1.5 var(--font);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  overflow: hidden;
+}
+button, input, select { font: inherit; color: inherit; }
+::selection { background: var(--accent-soft); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--r-xs); }
+.sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 12px; border: 4px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background-color: var(--line-3); }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* =====================================================================
+   Shell
+   ===================================================================== */
+.app { display: grid; grid-template-columns: 244px minmax(0, 1fr); height: 100vh; }
+
+.rail {
+  background: var(--rail); border-right: 1px solid var(--line);
+  display: flex; flex-direction: column; min-width: 0; padding: 16px 10px 12px;
+}
+.brand { display: flex; align-items: center; gap: 11px; padding: 4px 8px 18px; }
+.mark {
+  width: 30px; height: 30px; border-radius: 9px; flex: none; position: relative;
+  background: conic-gradient(from 200deg, #ff6b81, #ffc65c, #59e0a3, #57b6ff, #9a7bff, #ff6b81);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.12) inset, 0 4px 14px -4px rgba(140,120,255,.6);
+}
+.mark::after {
+  content: ""; position: absolute; inset: 6px; border-radius: 5px;
+  background: var(--rail);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.06);
+}
+.mark::before {
+  content: ""; position: absolute; left: 10px; right: 10px; top: 13px; height: 4px; border-radius: 2px; z-index: 1;
+  background: linear-gradient(90deg, #ff6b81, #ffc65c, #59e0a3, #57b6ff);
+}
+.brand-name { font: 600 14.5px/1.2 var(--font-display); letter-spacing: .005em; }
+.brand-sub { font-size: 11.5px; color: var(--text-3); margin-top: 1px; }
+
+.nav { display: flex; flex-direction: column; gap: 1px; flex: 1; overflow-y: auto; overflow-x: hidden; }
+.nav-group { font-size: 11px; font-weight: 600; color: var(--text-3); letter-spacing: .04em; text-transform: uppercase; padding: 14px 10px 6px; }
+.nav-group:first-child { padding-top: 2px; }
+.nav button {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  height: 34px; padding: 0 10px; border: 0; border-radius: var(--r-sm);
+  background: transparent; color: var(--text-2); text-align: left; cursor: pointer;
+  font-weight: 500; font-size: 13.5px; white-space: nowrap; position: relative;
+  transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+.nav button svg { width: 18px; height: 18px; flex: none; color: var(--text-3); transition: color var(--t-fast); }
+.nav button:hover { background: var(--hover); color: var(--text); }
+.nav button:active { background: var(--press); }
+.nav button[aria-current="page"] { background: var(--hover); color: var(--text); }
+.nav button[aria-current="page"]::before {
+  content: ""; position: absolute; left: -10px; top: 9px; bottom: 9px; width: 2px; border-radius: 0 2px 2px 0; background: var(--accent);
+}
+.nav button[aria-current="page"] svg { color: var(--text); }
+.nav .nav-label { overflow: hidden; text-overflow: ellipsis; }
+
+.conn { margin-top: 10px; padding: 8px 10px; display: flex; align-items: center; gap: 9px; min-width: 0; font-size: 12px; color: var(--text-3); }
+.conn-title { color: var(--text-2); font-weight: 500; white-space: nowrap; }
+.conn-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.conn-sub::before { content: "·"; margin-right: 6px; }
+
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); flex: none; }
+.dot.on { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 18%, transparent); }
+.dot.off { background: var(--bad); box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 18%, transparent); }
+.dot.wait { background: var(--warn); }
+
+/* main column */
+.main { overflow-y: auto; overflow-x: hidden; min-width: 0; position: relative; }
+.topbar {
+  position: sticky; top: 0; z-index: 5;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: saturate(1.4) blur(14px);
+  border-bottom: 1px solid transparent; transition: border-color var(--t-med);
+}
+.main.scrolled .topbar { border-bottom-color: var(--line); }
+.topbar-inner { max-width: 800px; margin: 0 auto; padding: 30px 48px 18px; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.topbar h1 { margin: 0; font: 650 28px/1.15 var(--font-display); letter-spacing: -.02em; }
+.topbar p { margin: 6px 0 0; color: var(--text-3); font-size: 13.5px; }
+.saving { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text-3); opacity: 0; transition: opacity var(--t-med); white-space: nowrap; }
+.saving.show { opacity: 1; }
+.saving svg { width: 13px; height: 13px; }
+.content { max-width: 800px; margin: 0 auto; padding: 14px 48px 88px; }
+
+section[data-page] { display: none; }
+section[data-page].active { display: block; animation: pageIn var(--t-med) var(--ease); }
+@keyframes pageIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* =====================================================================
+   Groups, cards, rows
+   ===================================================================== */
+/* Flat settings: muted section label, then plain rows on the page background,
+   separated only by 1px hairlines. No cards. */
+.group { margin: 0 0 40px; container-type: inline-size; }
+.group-head { padding: 0 0 6px; }
+.group-head h2 { margin: 0; font: 600 11.5px/1.3 var(--font); color: var(--text-3); letter-spacing: .06em; text-transform: uppercase; }
+.group-head p { margin: 4px 0 0; font-size: 12.5px; color: var(--text-3); }
+.card { /* kept as a plain list wrapper for structure; intentionally unstyled */ }
+.row {
+  display: flex; align-items: center; justify-content: space-between; gap: 32px;
+  padding: 16px 0; min-height: 60px; position: relative;
+  transition: opacity var(--t-med);
+}
+.row + .row { border-top: 1px solid var(--line); }
+.row-text { min-width: 0; flex: 1 1 auto; }
+.row-label { display: block; font-weight: 500; font-size: 13.5px; color: var(--text); }
+.row-hint { display: block; margin-top: 3px; font-size: 12.5px; line-height: 1.5; color: var(--text-3); max-width: 500px; }
+.row-ctrl { flex: none; display: flex; align-items: center; gap: 12px; }
+.row.stack { flex-direction: column; align-items: stretch; gap: 12px; }
+.row.stack .row-ctrl { flex: auto; display: block; }
+.row.master { padding-top: 4px; }
+.row.master .row-label { font: 600 16px/1.3 var(--font-display); letter-spacing: -.005em; }
+.row.note-row { min-height: 0; padding: 12px 0; }
+.row.note-row .row-hint { display: flex; gap: 8px; align-items: flex-start; }
+.row.note-row svg { width: 14px; height: 14px; flex: none; margin-top: 2px; }
+
+.dim .dep { opacity: .45; }
+.dep-off { opacity: .55; }
+
+@container (max-width: 600px) {
+  .row { flex-wrap: wrap; gap: 10px 16px; }
+  .row-ctrl:has(.slider), .row-ctrl:has(.seg), .row-ctrl:has(.dev-select), .row-ctrl:has(.text) { flex: 1 1 100%; }
+  .slider { width: 100% !important; }
+  .choice.three { grid-template-columns: 1fr !important; }
+}
+
+/* =====================================================================
+   Controls
+   ===================================================================== */
+/* switch */
+.switch {
+  appearance: none; -webkit-appearance: none; margin: 0; flex: none; cursor: pointer;
+  width: 38px; height: 22px; border-radius: 999px; position: relative;
+  background: var(--panel-3); box-shadow: inset 0 0 0 1px var(--line-2);
+  transition: background var(--t-med) var(--ease), box-shadow var(--t-med);
+}
+.switch::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35), 0 0 0 .5px rgba(0,0,0,.1);
+  transition: transform var(--t-med) var(--ease), width var(--t-fast) var(--ease);
+}
+.switch:hover { box-shadow: inset 0 0 0 1px var(--line-3); }
+.switch:active::after { width: 19px; }
+.switch:checked { background: var(--accent); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 70%, black); }
+.switch:checked::after { transform: translateX(16px); }
+.switch:checked:active::after { transform: translateX(13px); }
+.switch:disabled { cursor: not-allowed; }
+.switch:focus-visible { outline-offset: 3px; border-radius: 999px; }
+
+/* slider */
+.slider { display: flex; align-items: center; gap: 12px; width: 300px; max-width: 100%; }
+.slider output {
+  min-width: 52px; text-align: right; font-variant-numeric: tabular-nums;
+  font-size: 13px; font-weight: 500; color: var(--text-2);
+}
+input[type=range] { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 24px; margin: 0; background: transparent; cursor: pointer; --p: 50%; }
+input[type=range]::-webkit-slider-runnable-track {
+  height: 4px; border-radius: 4px;
+  background: linear-gradient(to right, var(--accent) var(--p), var(--panel-3) var(--p));
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; margin-top: -6px;
+  background: #fff; border: 0; box-shadow: 0 1px 3px rgba(0,0,0,.4), 0 0 0 .5px rgba(0,0,0,.15);
+  transition: transform var(--t-fast) var(--ease), box-shadow var(--t-fast);
+}
+input[type=range]:hover::-webkit-slider-thumb { transform: scale(1.08); }
+input[type=range]:active::-webkit-slider-thumb { transform: scale(1.15); box-shadow: 0 0 0 6px var(--accent-soft), 0 1px 3px rgba(0,0,0,.4); }
+input[type=range]:focus-visible { outline: none; }
+input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--panel), 0 0 0 5px var(--focus); }
+input[type=range]::-moz-range-track { height: 4px; border-radius: 4px; background: var(--panel-3); }
+input[type=range]::-moz-range-progress { height: 4px; border-radius: 4px; background: var(--accent); }
+input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: #fff; }
+
+/* segmented */
+.seg {
+  display: inline-flex; padding: 2px; gap: 2px; border-radius: var(--r-sm);
+  background: var(--panel-3); box-shadow: inset 0 0 0 1px var(--line);
+}
+.seg label { position: relative; flex: 1 1 auto; }
+.seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.seg span {
+  display: block; text-align: center; padding: 5px 13px; border-radius: 6px; cursor: pointer;
+  font-size: 12.5px; font-weight: 500; color: var(--text-2); white-space: nowrap;
+  transition: background var(--t-fast) var(--ease), color var(--t-fast), box-shadow var(--t-fast);
+}
+.seg label:hover span { color: var(--text); }
+.seg input:checked + span { background: var(--panel); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.25), inset 0 0 0 1px var(--line-2); }
+.seg input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 1px; }
+
+/* option cards (mode pickers) */
+/* mode pickers: the illustration is the only surface; selection = accent outline on it */
+.choice { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; }
+.choice.three { grid-template-columns: repeat(3, minmax(0,1fr)); }
+.choice label { position: relative; display: block; }
+.choice input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.choice .opt { display: flex; flex-direction: column; gap: 8px; cursor: pointer; }
+.opt-art {
+  height: 64px; border-radius: var(--r-md); background: #08090b; position: relative; overflow: hidden;
+  box-shadow: 0 0 0 1px var(--line); transition: box-shadow var(--t-fast), transform var(--t-fast) var(--ease);
+}
+.opt-art svg { width: 100%; height: 100%; display: block; }
+.choice label:hover .opt-art { box-shadow: 0 0 0 1px var(--line-3); }
+.choice label:active .opt-art { transform: scale(.99); }
+.choice input:checked + .opt .opt-art { box-shadow: 0 0 0 2px var(--accent); }
+.choice input:focus-visible + .opt .opt-art { box-shadow: 0 0 0 2px var(--accent), 0 0 0 5px var(--accent-soft); }
+.opt b { font-weight: 500; font-size: 13.5px; color: var(--text-2); transition: color var(--t-fast); }
+.choice input:checked + .opt b { color: var(--text); }
+.opt small { display: block; color: var(--text-3); font-size: 12px; line-height: 1.45; margin-top: -5px; }
+
+/* inputs */
+.field, select {
+  height: 32px; padding: 0 10px; border-radius: var(--r-sm);
+  background: var(--panel-2); border: 0; box-shadow: inset 0 0 0 1px var(--line-2);
+  transition: box-shadow var(--t-fast);
+}
+.field:hover, select:hover { box-shadow: inset 0 0 0 1px var(--line-3); }
+.field:focus-visible, select:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 3px var(--accent-soft); }
+.field.num { width: 110px; text-align: right; font-variant-numeric: tabular-nums; }
+.field.text { width: 220px; }
+select {
+  appearance: none; -webkit-appearance: none; padding-right: 32px; cursor: pointer; max-width: 300px; text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%23999' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 10px center;
+}
+select option { background: var(--panel); color: var(--text); }
+.dev-select { width: 300px; }
+.unit { color: var(--text-3); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+
+/* colour swatch */
+.swatch { position: relative; width: 28px; height: 28px; flex: none; display: inline-block; }
+.swatch input[type=color] {
+  -webkit-appearance: none; appearance: none; display: block; width: 28px; height: 28px; padding: 0; border: 0;
+  border-radius: 50%; cursor: pointer; background: none;
+  box-shadow: 0 0 0 1px var(--line-2), 0 0 0 3px var(--panel), 0 0 0 4px transparent;
+  transition: transform var(--t-fast) var(--ease), box-shadow var(--t-fast);
+}
+.swatch input[type=color]:hover { transform: scale(1.08); box-shadow: 0 0 0 1px var(--line-2), 0 0 0 3px var(--panel), 0 0 0 4px var(--line-3); }
+.swatch input[type=color]:active { transform: scale(.96); }
+.swatch input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
+.swatch input[type=color]::-webkit-color-swatch { border: 0; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+.swatch input[type=color]::-moz-color-swatch { border: 0; border-radius: 50%; }
+.swatch input[type=color]:focus-visible { outline: none; box-shadow: 0 0 0 1px var(--line-2), 0 0 0 3px var(--panel), 0 0 0 5px var(--focus); }
+.swatch.hidden { visibility: hidden; }
+
+.btn {
+  height: 32px; padding: 0 14px; border-radius: var(--r-sm); border: 0; cursor: pointer; font-weight: 500;
+  background: var(--panel-3); box-shadow: inset 0 0 0 1px var(--line-2);
+  transition: background var(--t-fast), transform var(--t-fast);
+}
+.btn:hover { background: color-mix(in oklab, var(--panel-3) 80%, white); }
+.btn:active { transform: scale(.98); }
+.btn.primary { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+
+code { font-family: var(--mono); font-size: 12px; background: var(--panel-2); padding: 3px 7px; border-radius: var(--r-xs); box-shadow: inset 0 0 0 1px var(--line); color: var(--text-2); }
+
+/* callout */
+.callout { display: flex; gap: 9px; align-items: flex-start; margin: -4px 0 32px; font-size: 12.5px; color: var(--text-3); }
+.callout svg { width: 15px; height: 15px; flex: none; margin-top: 1px; }
+
+/* =====================================================================
+   Genel — dashboard hero
+   ===================================================================== */
+.hero { position: relative; margin: 0 0 44px; --glow: var(--accent); }
+.hero-top { position: relative; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 28px; align-items: center; padding: 4px 0 0; }
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--text-3); }
+.live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); position: relative; }
+.live-dot::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1.5px solid var(--ok); opacity: 0; animation: ping 2s var(--ease) infinite; }
+@keyframes ping { 0% { opacity: .7; transform: scale(.5); } 80%, 100% { opacity: 0; transform: scale(1.4); } }
+.hero.offline .live-dot { background: var(--bad); }
+.hero.offline .live-dot::after { display: none; }
+.hero-label { font: 650 40px/1.1 var(--font-display); letter-spacing: -.03em; margin: 10px 0 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hero-sub { color: var(--text-3); font-size: 13px; min-height: 20px; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.hero-sub span { display: inline-flex; align-items: center; gap: 6px; }
+.hero-sub svg { width: 14px; height: 14px; color: var(--text-3); }
+
+.devices { position: relative; width: 320px; height: 132px; flex: none; }
+.devices svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.dev-body { fill: color-mix(in oklab, var(--panel-3) 85%, black); stroke: var(--line-2); stroke-width: 1; }
+.key { fill: color-mix(in oklab, var(--kb, #888) 82%, black); transition: fill .5s var(--ease); }
+.kb-glow { fill: var(--kb, #888); opacity: .5; filter: blur(16px); transition: fill .5s var(--ease); }
+.mz { fill: var(--kb, #888); transition: fill .5s var(--ease); }
+.hero.offline .key, .hero.offline .mz { fill: var(--panel-3); }
+.hero.offline .kb-glow { opacity: 0; }
+.hero.mode-screen .key, .hero.mode-screen .mz { animation: hue 6s linear infinite; }
+.hero.mode-screen .kb-glow { animation: hue 6s linear infinite; }
+@keyframes hue { from { filter: hue-rotate(0deg); } to { filter: hue-rotate(360deg); } }
+.hero.mode-screen .kb-glow { animation-name: hueBlur; }
+@keyframes hueBlur { from { filter: blur(16px) hue-rotate(0deg); } to { filter: blur(16px) hue-rotate(360deg); } }
+.hero.mode-music .key { animation: eq 1.1s ease-in-out infinite alternate; animation-delay: calc(var(--c, 0) * -83ms); }
+@keyframes eq { from { opacity: .25; } to { opacity: 1; } }
+
+/* stats: an inline row of label/value pairs, no boxes */
+.stats { display: flex; flex-wrap: wrap; gap: 14px 40px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); }
+.stat { min-width: 0; }
+.stat-k { font-size: 12px; color: var(--text-3); }
+.stat-v { margin-top: 2px; font: 500 14px/1.35 var(--font); font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 7px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; }
+.stat-v small { font-size: 12px; color: var(--text-3); }
+.stat-v .dot.on { box-shadow: none; }
+
+/* =====================================================================
+   OLED preview
+   ===================================================================== */
+.oled-stage { padding: 12px 0 8px; margin-bottom: 40px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.bezel {
+  padding: 12px 14px; border-radius: 12px; max-width: 100%;
+  background: linear-gradient(180deg, #2a2d33, #16181c 55%, #0e0f12);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.07) inset, 0 1px 0 rgba(255,255,255,.12) inset, 0 14px 34px rgba(0,0,0,.5), 0 2px 6px rgba(0,0,0,.4);
+}
+.glass {
+  position: relative; border-radius: 4px; background: #000; padding: 6px; line-height: 0;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.05), inset 0 2px 8px rgba(0,0,0,.9);
+}
+.glass::after { /* pixel grid + faint glass reflection */
+  content: ""; position: absolute; inset: 6px; pointer-events: none;
+  background:
+    linear-gradient(160deg, rgba(255,255,255,.05), transparent 40%),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.35) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(0deg, rgba(0,0,0,.35) 0 1px, transparent 1px 3px);
+}
+.oled-canvas {
+  width: 384px; height: 120px; max-width: calc(100vw - 120px); aspect-ratio: 128 / 40; height: auto; display: block;
+  image-rendering: pixelated; image-rendering: crisp-edges;
+}
+.oled-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; max-width: 420px; flex-wrap: wrap; }
+.oled-cap { font-size: 12px; color: var(--text-3); }
+
+/* =====================================================================
+   Mouse page
+   ===================================================================== */
+.mouse-wrap { display: grid; grid-template-columns: 150px minmax(0,1fr); gap: 40px; padding: 14px 0; align-items: center; }
+.mouse-svg { width: 132px; height: auto; justify-self: center; overflow: visible; }
+.mouse-svg .body { fill: var(--panel-2); stroke: var(--line-3); stroke-width: 1.2; }
+.mouse-svg .line { stroke: var(--line-2); stroke-width: 1.2; fill: none; }
+.mouse-svg .zone { fill: var(--panel-3); stroke: var(--line-3); stroke-width: 1; transition: fill var(--t-med), stroke var(--t-med); }
+.mouse-svg .zt { fill: var(--text-2); font: 600 11px var(--font); text-anchor: middle; dominant-baseline: central; transition: fill var(--t-med); }
+.mouse-svg g.hl .zone { fill: var(--accent); stroke: var(--accent); filter: drop-shadow(0 0 6px var(--accent)); }
+.mouse-svg g.hl .zt { fill: var(--accent); }
+.zone-rows { display: grid; }
+.zone-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; }
+.zone-row + .zone-row { border-top: 1px solid var(--line); }
+.zone-row label { font-weight: 500; transition: color var(--t-fast); }
+.zone-row.hl label { color: var(--accent); }
+.zone-row label small { display: block; font-weight: 400; color: var(--text-3); font-size: 12px; }
+.zone-row select { width: 130px; }
+
+/* =====================================================================
+   League
+   ===================================================================== */
+.keys { display: flex; gap: 10px; flex-wrap: wrap; }
+.keycap {
+  position: relative; width: 50px; height: 50px; border-radius: 10px; cursor: pointer;
+  display: grid; place-items: center;
+  background: linear-gradient(180deg, var(--panel-3), var(--panel-2));
+  box-shadow: inset 0 0 0 1px var(--line-2), inset 0 -3px 0 rgba(0,0,0,.25), 0 6px 16px -6px var(--kc, transparent);
+  transition: transform var(--t-fast) var(--ease), box-shadow var(--t-med);
+}
+.keycap:hover { transform: translateY(-1px); }
+.keycap:active { transform: translateY(1px); }
+.keycap b { font: 700 15px var(--font-display); color: var(--kc, var(--text)); text-shadow: 0 0 10px color-mix(in srgb, var(--kc, transparent) 60%, transparent); pointer-events: none; }
+.keycap input[type=color] { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; border: 0; padding: 0; }
+.keycap:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+.keycap .bar { position: absolute; left: 9px; right: 9px; bottom: 7px; height: 3px; border-radius: 2px; background: var(--kc); pointer-events: none; box-shadow: 0 0 8px var(--kc); }
+
+.swatch-group { padding: 10px 0 8px; }
+.swatch-group + .swatch-group { border-top: 1px solid var(--line); }
+.swatch-title { padding: 6px 0 4px; font-size: 12px; font-weight: 500; color: var(--text-2); }
+.swatch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 2px 8px; padding: 2px 0 4px; margin-left: -8px; }
+.sw-item { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: var(--r-sm); transition: background var(--t-fast); min-width: 0; }
+.sw-item:hover { background: var(--hover); }
+.sw-item label { font-size: 13px; cursor: pointer; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sw-item .hex { margin-left: auto; font: 11px var(--mono); color: var(--text-3); text-transform: uppercase; }
+
+/* =====================================================================
+   About
+   ===================================================================== */
+.about { display: flex; align-items: center; gap: 20px; padding: 4px 0 8px; margin-bottom: 40px; }
+.about .mark { width: 56px; height: 56px; border-radius: 16px; }
+.about .mark::after { inset: 11px; border-radius: 8px; background: var(--bg); }
+.about .mark::before { left: 18px; right: 18px; top: 25px; height: 6px; border-radius: 3px; }
+.about h2 { margin: 0; font: 600 20px/1.2 var(--font-display); }
+.about p { margin: 4px 0 0; color: var(--text-2); }
+.pill { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: 999px; background: var(--panel-3); font-size: 11.5px; color: var(--text-2); box-shadow: inset 0 0 0 1px var(--line); }
+
+/* =====================================================================
+   Loading / error / toast
+   ===================================================================== */
+.skeleton { display: grid; gap: 14px; }
+.sk { border-radius: var(--r-lg); background: linear-gradient(90deg, var(--panel) 0%, var(--panel-2) 50%, var(--panel) 100%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; border: 1px solid var(--line); }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.empty { display: grid; place-items: center; text-align: center; gap: 10px; padding: 64px 24px; }
+.empty-ico { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: color-mix(in srgb, var(--bad) 12%, transparent); color: var(--bad); }
+.empty-ico svg { width: 24px; height: 24px; }
+.empty h3 { margin: 4px 0 0; font: 600 17px var(--font-display); }
+.empty p { margin: 0; color: var(--text-2); max-width: 380px; }
+
+.toasts { position: fixed; right: 20px; bottom: 20px; z-index: 50; display: grid; gap: 8px; justify-items: end; pointer-events: none; }
+.toast {
+  pointer-events: auto; display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 8px 14px 8px 12px;
+  border-radius: var(--r-md); background: color-mix(in srgb, var(--panel-3) 92%, transparent); backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-pop), inset 0 0 0 1px var(--line-2); font-size: 13px; font-weight: 500;
+  animation: toastIn var(--t-med) var(--ease);
+}
+.toast.out { animation: toastOut 160ms var(--ease) forwards; }
+.toast svg { width: 16px; height: 16px; flex: none; }
+.toast.ok svg { color: var(--ok); }
+.toast.err svg { color: var(--bad); }
+@keyframes toastIn { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes toastOut { to { opacity: 0; transform: translateY(4px); } }
+.spin { animation: spin .9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* =====================================================================
+   Responsive
+   ===================================================================== */
+@media (max-width: 1020px) {
+  .app { grid-template-columns: 64px minmax(0, 1fr); }
+  .rail { padding: 14px 8px 10px; align-items: center; }
+  .brand { padding: 2px 0 14px; }
+  .brand-text, .nav-group, .conn-text { display: none; }
+  .nav { align-items: center; width: 100%; }
+  .nav-sep { height: 1px; width: 28px; background: var(--line); margin: 8px 0; }
+  .nav button { width: 40px; height: 40px; padding: 0; justify-content: center; }
+  .nav .nav-label { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .conn { padding: 10px; justify-content: center; }
+  .nav button[aria-current="page"]::before { left: -12px; }
+  .topbar-inner, .content { padding-left: 28px; padding-right: 28px; }
+  .devices { width: 260px; height: 108px; }
+}
+@media (min-width: 1021px) { .nav-sep { display: none; } }
+@media (max-width: 760px) {
+  .hero-top { grid-template-columns: 1fr; }
+  .devices { width: 100%; max-width: 320px; }
+  .stats { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .stat:nth-child(3) { border-left: 0; }
+  .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .mouse-wrap { grid-template-columns: 1fr; }
+  .topbar-inner, .content { padding-left: 18px; padding-right: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <div class="brand">
+      <div class="mark" aria-hidden="true"></div>
+      <div class="brand-text">
+        <div class="brand-name">RGB Sync</div>
+        <div class="brand-sub">Klavye ve fare ışıkları</div>
+      </div>
+    </div>
+    <nav class="nav" aria-label="Bölümler" id="nav"></nav>
+    <div class="conn" id="conn" title="Bağlantı durumu">
+      <span class="dot wait" id="connDot"></span>
+      <span class="conn-text conn-title" id="connTitle">Bağlanıyor…</span>
+      <span class="conn-text conn-sub" id="connSub">127.0.0.1</span>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div>
+          <h1 id="pageTitle">Genel</h1>
+          <p id="pageDesc"></p>
+        </div>
+        <div class="saving" id="saving" aria-hidden="true"></div>
+      </div>
+    </header>
+    <div class="content">
+      <div id="pages">
+        <div class="skeleton" id="loading" aria-label="Ayarlar yükleniyor" role="status">
+          <div class="sk" style="height:200px"></div>
+          <div class="sk" style="height:150px"></div>
+          <div class="sk" style="height:120px"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+
+/* ================= API (with file:// mock) ================= */
+const IS_FILE = location.protocol === "file:";
+let MOCK = null;
+if (IS_FILE) {
+  MOCK = {
+    config: {"fps":30,"brightness_out_of_game":1.0,"exit_color":"theme","mouse_zone_order":[0,1,2],
+      "screen":{"enabled":true,"mode":"mirror","when":"fullscreen","fps":20,"saturation":1.5,"gamma":0.85,"brightness":1.0,"smoothing":0.35},
+      "league":{"enabled":true,"lockfiles":["C:\\Riot Games\\League of Legends\\lockfile"],"result_seconds":15,"game_base_brightness":0.55,"gold_target":3000,
+        "features":{"skin_palette":true,"items":true,"gold":true,"runes":true,"summoner_spells":true,"streaks":true,"teamfight":true,"ally_death":true,"map_tint":true,"respawn_countdown":true,"lp_result":true,"invites":true,"friends":true,"summoner_level":true,"mouse_zones":true},
+        "abilities":{"enabled":true,"keys":{"Q":10,"W":18,"E":26,"R":34},"colors":{"Q":[0,200,255],"W":[0,255,80],"E":[255,220,0],"R":[255,0,60]},"upgrade_color":[255,255,255],"unlearned_brightness":0.0},
+        "thresholds":{"low_health":0.35,"critical_health":0.15,"low_resource":0.10},
+        "colors":{"queue":[200,155,60],"queue2":[10,200,185],"match_found":[255,210,80],"team":[0,120,255],"ban":[255,20,20],"no_champion":[200,155,60],"dead":[255,0,0],"low_health":[255,200,0],"critical":[255,30,0],"mana":[0,90,255],"energy":[255,230,0],"fury":[255,40,0],"kill":[255,255,255],"assist":[150,200,255],"first_blood":[255,120,0],"level_up":[255,200,50],"ace":[255,215,0],"herald":[170,0,255],"baron":[160,0,255],"structure":[255,140,0],"streak":[255,190,0],"gold":[255,170,0],"item_unknown":[180,180,180],"invite":[255,60,200],"friend_online":[0,220,255],"win":[255,200,40],"win2":[0,255,120],"lose":[255,0,0]}}},
+  };
+}
+async function api(method, path, body) {
+  if (MOCK) {
+    await new Promise(r => setTimeout(r, 120));
+    if (path === "/api/config" && method === "GET") return JSON.parse(JSON.stringify(MOCK.config));
+    if (path === "/api/config" && method === "PUT") { MOCK.config = JSON.parse(JSON.stringify(body)); return { ok: true }; }
+    if (path === "/api/status") return { label: "tema", keyboard: true, mouse: true, league_phase: "None", fps: 29.5 + Math.random() * .4, version: "1.0", oled: "Saat" };
+    if (path === "/api/preview") return { ok: true };
+    if (path === "/api/audio-devices") return { devices: ["Hoparlör (Realtek(R) Audio)", "Kulaklık (Arctis Nova 7)"] };
+    throw new Error("mock: bilinmeyen uç");
+  }
+  const headers = {};
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (method !== "GET") headers["X-RGBSync"] = "1";
+  const res = await fetch(path, {
+    method,
+    headers,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    // surface the server's own error text for writes ({"ok": false, "error": "..."})
+    let j = null; try { j = await res.json(); } catch {}
+    if (method !== "GET" && j && typeof j === "object") return j;
+    throw new Error("HTTP " + res.status);
+  }
+  return res.json();
+}
+
+/* ================= Helpers ================= */
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k === "html") el.innerHTML = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k in el && typeof v !== "string") el[k] = v;
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat(Infinity)) if (c != null && c !== false) el.append(c.nodeType ? c : document.createTextNode(c));
+  return el;
+}
+const $ = s => document.querySelector(s);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const toHex = a => "#" + (Array.isArray(a) ? a : [0,0,0]).slice(0, 3).map(n => clamp(Math.round(+n || 0), 0, 255).toString(16).padStart(2, "0")).join("");
+const fromHex = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16));
+const isRGB = v => Array.isArray(v) && v.length >= 3 && v.every(n => typeof n === "number");
+const nf = (v, d) => v.toLocaleString("tr-TR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = v => "%" + Math.round(v * 100);
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let uid = 0;
+const nid = p => "f" + (++uid) + "-" + p.replace(/[^a-z0-9]/gi, "_");
+
+let cfg = null;
+function get(path, def) {
+  let o = cfg;
+  for (const k of path.split(".")) { if (o == null || typeof o !== "object" || !(k in o)) return def; o = o[k]; }
+  return o === undefined ? def : o;
+}
+function set(path, val) {
+  const ks = path.split("."); let o = cfg;
+  for (let i = 0; i < ks.length - 1; i++) {
+    if (o[ks[i]] == null || typeof o[ks[i]] !== "object") o[ks[i]] = {};
+    o = o[ks[i]];
+  }
+  o[ks[ks.length - 1]] = val;
+  scheduleSave();
+  syncDeps();
+}
+
+/* ================= Icons (hand-drawn, 20px grid) ================= */
+const I = (d, sw = 1.6) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICONS = {
+  genel: I('<rect x="2.75" y="2.75" width="6" height="6" rx="1.6"/><rect x="11.25" y="2.75" width="6" height="6" rx="1.6"/><rect x="2.75" y="11.25" width="6" height="6" rx="1.6"/><rect x="11.25" y="11.25" width="6" height="6" rx="1.6"/>'),
+  ekran: I('<rect x="2.5" y="3.5" width="15" height="10" rx="2"/><path d="M7 16.5h6M10 13.5v3"/><path d="M5.5 10.5l2.5-2.5 2 2 3-3" opacity=".7"/>'),
+  muzik: I('<path d="M8 14.5V4.75l8-2v9.75"/><circle cx="5.75" cy="14.5" r="2.25"/><circle cx="13.75" cy="12.5" r="2.25"/>'),
+  oled: I('<rect x="2.5" y="5.5" width="15" height="9" rx="1.8"/><path d="M5.5 9h4M5.5 11.5h7"/>'),
+  fare: I('<rect x="5" y="2.5" width="10" height="15" rx="5"/><path d="M10 2.5v4.5"/><path d="M10 9.5v1" stroke-width="2.2"/>'),
+  league: I('<path d="M10 2.5l6 2.5v4.6c0 3.5-2.5 6.3-6 7.9-3.5-1.6-6-4.4-6-7.9V5z"/><path d="M7.5 9.8l1.8 1.8 3.3-3.6"/>'),
+  hakkinda: I('<circle cx="10" cy="10" r="7.5"/><path d="M10 9v4.5M10 6.5h.01"/>'),
+};
+const IC = {
+  check: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>',
+  spin: '<svg class="spin" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 2a6 6 0 1 1-6 6"/></svg>',
+  err: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M8 4.8v3.7M8 11.2h.01"/></svg>',
+  info: I('<circle cx="10" cy="10" r="7.5"/><path d="M10 9v4.5M10 6.5h.01"/>'),
+  shield: I('<path d="M10 2.5l6 2.5v4.6c0 3.5-2.5 6.3-6 7.9-3.5-1.6-6-4.4-6-7.9V5z"/>'),
+  plug: I('<path d="M7 2.5v4M13 2.5v4M5 6.5h10v3a5 5 0 0 1-10 0z"/><path d="M10 14.5v3"/>'),
+  game: I('<path d="M6 7h8a3.5 3.5 0 0 1 3.4 4.3l-.6 2.6a2 2 0 0 1-3.5.8L12 13H8l-1.3 1.7a2 2 0 0 1-3.5-.8l-.6-2.6A3.5 3.5 0 0 1 6 7z"/><path d="M6.5 9.5v2M5.5 10.5h2"/>'),
+  screen: I('<rect x="3" y="5" width="14" height="9" rx="1.5"/><path d="M6 8h5"/>'),
+  sleep: I('<path d="M15.5 12.5A6.5 6.5 0 0 1 7.5 4.5a6.5 6.5 0 1 0 8 8z"/>'),
+};
+
+/* ================= Save, toasts, preview ================= */
+const savingEl = $("#saving"), toastsEl = $("#toasts");
+let saveTimer = null, saving = false, pending = false, okToast = null;
+function toast(kind, msg, ms) {
+  const t = h("div", { class: "toast " + kind, role: kind === "err" ? "alert" : null, html: (kind === "ok" ? IC.check : IC.err) + "<span></span>" });
+  t.lastChild.textContent = msg;
+  toastsEl.append(t);
+  const kill = () => { t.classList.add("out"); setTimeout(() => t.remove(), 170); };
+  t._timer = setTimeout(kill, ms);
+  t._kill = kill;
+  while (toastsEl.children.length > 3) toastsEl.firstChild.remove();
+  return t;
+}
+function showSaving(on) {
+  savingEl.innerHTML = on ? IC.spin + "<span>Kaydediliyor…</span>" : savingEl.innerHTML;
+  savingEl.classList.toggle("show", on);
+}
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  showSaving(true);
+  saveTimer = setTimeout(doSave, 600);
+}
+async function doSave() {
+  if (saving) { pending = true; return; }
+  saving = true;
+  try {
+    const r = await api("PUT", "/api/config", cfg);
+    if (r && r.ok) {
+      // reuse one "Kaydedildi" toast instead of stacking many
+      if (okToast && okToast.isConnected) { clearTimeout(okToast._timer); okToast._timer = setTimeout(okToast._kill, 1800); }
+      else okToast = toast("ok", "Kaydedildi", 1800);
+    } else toast("err", "Kaydedilemedi" + (r && r.error ? ": " + r.error : ""), 5000);
+  } catch (e) {
+    toast("err", "Kaydedilemedi: bağlantı yok", 5000);
+  } finally {
+    saving = false;
+    if (pending) { pending = false; doSave(); } else showSaving(false);
+  }
+}
+let previewTimer = null;
+function preview(rgb) {
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(() => { api("POST", "/api/preview", { rgb, seconds: 2 }).catch(() => {}); }, 300);
+}
+
+/* ================= Control builders ================= */
+function row(label, hint, ctrl, opts = {}) {
+  const id = opts.id;
+  return h("div", { class: "row" + (opts.stack ? " stack" : "") + (opts.dep ? " dep" : "") + (opts.cls ? " " + opts.cls : "") },
+    h("div", { class: "row-text" },
+      id ? h("label", { class: "row-label", for: id }, label) : h("span", { class: "row-label", id: opts.labelId }, label),
+      hint ? h("span", { class: "row-hint", id: id ? id + "-hint" : null }, hint) : null),
+    h("div", { class: "row-ctrl" }, ctrl));
+}
+function toggleRow(path, label, hint, def = true, opts = {}) {
+  const id = nid(path);
+  const inp = h("input", { type: "checkbox", class: "switch", role: "switch", id, "aria-describedby": hint ? id + "-hint" : null });
+  inp.checked = !!get(path, def);
+  inp.addEventListener("change", () => set(path, inp.checked));
+  return row(label, hint, inp, { id, ...opts });
+}
+function sliderRow(path, label, hint, { min, max, step, def, fmt, scale = 1, dep = true }) {
+  const id = nid(path);
+  const out = h("output", { for: id });
+  const inp = h("input", { type: "range", id, min, max, step, "aria-describedby": hint ? id + "-hint" : null });
+  const paint = () => {
+    const v = +inp.value;
+    inp.style.setProperty("--p", ((v - min) / (max - min) * 100) + "%");
+    out.textContent = fmt(v);
+    inp.setAttribute("aria-valuetext", fmt(v));
+  };
+  inp.value = clamp(+get(path, def) * scale, min, max);
+  paint();
+  inp.addEventListener("input", () => { paint(); set(path, Math.round(+inp.value / scale * 1e4) / 1e4); });
+  return row(label, hint, h("div", { class: "slider" }, inp, out), { id, dep });
+}
+function numberRow(path, label, hint, { min, max, step, def, unit, dep = true, int = true }) {
+  const id = nid(path);
+  const inp = h("input", { type: "number", class: "field num", id, min, max, step, inputmode: "numeric", "aria-describedby": hint ? id + "-hint" : null });
+  inp.value = get(path, def);
+  inp.addEventListener("change", () => {
+    let v = parseFloat(inp.value);
+    if (!isFinite(v)) v = get(path, def);
+    v = clamp(int ? Math.round(v) : v, min, max);
+    inp.value = v; set(path, v);
+  });
+  return row(label, hint, [inp, unit ? h("span", { class: "unit" }, unit) : null], { id, dep });
+}
+function segmented(name, path, options, def, labelledby) {
+  const cur = get(path, def);
+  const wrap = h("div", { class: "seg", role: "radiogroup", "aria-labelledby": labelledby });
+  for (const o of options) {
+    const inp = h("input", { type: "radio", name, value: o.value });
+    inp.checked = cur === o.value;
+    inp.addEventListener("change", () => inp.checked && set(path, o.value));
+    wrap.append(h("label", null, inp, h("span", null, o.label)));
+  }
+  return wrap;
+}
+function swatch(path, label, def = [255, 255, 255], onPick) {
+  const id = nid(path);
+  const inp = h("input", { type: "color", id, "aria-label": label });
+  inp.value = toHex(get(path, def));
+  inp.addEventListener("input", () => {
+    const rgb = fromHex(inp.value);
+    set(path, rgb); preview(rgb); onPick && onPick(rgb);
+  });
+  return { el: h("span", { class: "swatch" }, inp), id, inp };
+}
+/* a titled group: heading above a card (System Settings style) */
+function card(title, desc, ...rows) {
+  return h("div", { class: "group" },
+    title ? h("div", { class: "group-head" }, h("div", null, h("h2", null, title), desc ? h("p", null, desc) : null)) : null,
+    h("div", { class: "card" }, rows));
+}
+/* option-card picker (radio) with a small illustration */
+function choice(name, path, options, def, labelledby, three) {
+  const wrap = h("div", { class: "choice" + (three ? " three" : ""), role: "radiogroup", "aria-labelledby": labelledby });
+  const cur = get(path, def);
+  for (const o of options) {
+    const inp = h("input", { type: "radio", name, value: o.v });
+    inp.checked = cur === o.v;
+    inp.addEventListener("change", () => inp.checked && set(path, o.v));
+    wrap.append(h("label", null, inp, h("span", { class: "opt" },
+      o.art ? h("span", { class: "opt-art", "aria-hidden": "true", html: o.art }) : null,
+      h("b", null, o.t), h("small", null, o.d))));
+  }
+  return wrap;
+}
+function noteRow(text, icon = IC.info) {
+  return h("div", { class: "row note-row dep" }, h("span", { class: "row-hint" }, h("span", { html: icon }), h("span", null, text)));
+}
+function callout(text, icon = IC.info) {
+  return h("div", { class: "callout", role: "note" }, h("span", { html: icon }), h("span", null, text));
+}
+
+/* small illustrations for mode pickers (viewBox 160x56) */
+const ART = (() => {
+  const keys = (fill) => {
+    let s = "";
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 12; c++) s += `<rect x="${14 + c * 11.2}" y="${12 + r * 11}" width="9" height="8.5" rx="1.6" fill="${fill(r, c)}"/>`;
+    return s;
+  };
+  const hsl = (hh, l = 58) => `hsl(${hh} 85% ${l}%)`;
+  return {
+    mirror: `<svg viewBox="0 0 160 56">${keys((r, c) => hsl(200 + c * 14 - r * 20))}</svg>`,
+    ambient: `<svg viewBox="0 0 160 56"><defs><linearGradient id="ag" x1="0" x2="1"><stop offset="0" stop-color="${hsl(275)}"/><stop offset="1" stop-color="${hsl(205)}"/></linearGradient></defs>${keys(() => "url(#ag)")}</svg>`,
+    spectrum: `<svg viewBox="0 0 160 56">${keys((r, c) => { const hgt = [3,2,1,2,3,2,1,1,2,3,2,3][c]; return r >= 3 - hgt ? hsl(150 + c * 9) : "#1b1e24"; })}</svg>`,
+    pulse: `<svg viewBox="0 0 160 56">${keys(() => hsl(232, 66))}</svg>`,
+    ripple: `<svg viewBox="0 0 160 56">${keys((r, c) => { const d = Math.hypot((c - 5.5) / 1.6, r - 1); return Math.abs(d - 2.6) < .9 ? hsl(190) : Math.abs(d - .3) < .9 ? hsl(190, 75) : "#1b1e24"; })}</svg>`,
+  };
+})();
+
+/* ================= Pages ================= */
+const PAGES = [
+  { id: "genel", title: "Genel", desc: "Canlı durum ve temel ışık ayarları.", build: buildGenel, group: "Işık" },
+  { id: "ekran", title: "Ekran senkronu", desc: "Klavye ve fare ekrandaki renkleri takip etsin.", build: buildEkran, group: "Işık" },
+  { id: "muzik", title: "Müzik", desc: "Işıklar çalan müziğe göre hareket etsin.", build: buildMuzik, group: "Işık" },
+  { id: "oled", title: "OLED ekran", desc: "Apex 7 klavyenin küçük ekranında ne görüneceği.", build: buildOled, group: "Cihazlar" },
+  { id: "fare", title: "Fare", desc: "Fare üzerindeki ışık bölgelerini eşleştirin.", build: buildFare, group: "Cihazlar" },
+  { id: "league", title: "League of Legends", desc: "Oyun içi ve istemci olaylarına göre ışık efektleri.", build: buildLeague, group: "Oyun" },
+  { id: "hakkinda", title: "Hakkında", desc: "Uygulama, dosyalar ve gizlilik.", build: buildAbout, group: "Uygulama" },
+];
+
+/* ---------- Genel ---------- */
+const statusEls = {};
+function deviceArt() {
+  // keyboard (tenkeyless-ish) + mouse; keys coloured via --kb
+  let keys = "", col = 0;
+  const rows = [[14, 1], [14, 1], [13, 1.25], [12, 1.5]];
+  rows.forEach(([n, wide], r) => {
+    let x = 14;
+    for (let i = 0; i < n; i++) {
+      const w = (i === n - 1 ? 15 * wide : 13.2);
+      keys += `<rect class="key" style="--c:${i}" x="${x.toFixed(1)}" y="${24 + r * 16}" width="${w.toFixed(1)}" height="12.5" rx="2.4"/>`;
+      x += w + 2.6;
+    }
+  });
+  keys += `<rect class="key" style="--c:4" x="62" y="${24 + 4 * 16}" width="96" height="12.5" rx="2.4"/>`;
+  for (const [x, c] of [[14, 0], [32, 1], [164, 9], [182, 10], [200, 11]]) keys += `<rect class="key" style="--c:${c}" x="${x}" y="${24 + 4 * 16}" width="15" height="12.5" rx="2.4"/>`;
+  return `<svg viewBox="0 0 320 132" role="img" aria-label="Klavye ve fare ışık önizlemesi">
+    <rect class="kb-glow" x="18" y="30" width="200" height="80" rx="20"/>
+    <rect class="kb-glow" x="262" y="40" width="40" height="70" rx="20"/>
+    <rect class="dev-body" x="4" y="14" width="232" height="104" rx="12"/>
+    <rect x="186" y="18" width="44" height="4" rx="2" fill="rgba(255,255,255,.06)"/>
+    ${keys}
+    <g transform="translate(256 22)">
+      <rect class="dev-body" x="0" y="0" width="52" height="92" rx="26"/>
+      <path d="M26 0v34M0 34h52" stroke="var(--line-2)" fill="none"/>
+      <rect class="mz" x="5" y="18" width="4" height="12" rx="2"/><rect class="mz" x="43" y="18" width="4" height="12" rx="2"/>
+      <rect class="mz" x="2.5" y="46" width="4" height="14" rx="2"/><rect class="mz" x="45.5" y="46" width="4" height="14" rx="2"/>
+      <circle class="mz" cx="26" cy="70" r="6"/>
+      <rect x="23.5" y="8" width="5" height="14" rx="2.5" fill="none" stroke="var(--line-3)"/>
+    </g>
+  </svg>`;
+}
+function stat(key, icon, valEl) {
+  return h("div", { class: "stat" }, h("div", { class: "stat-k", html: icon + "<span>" + key + "</span>" }), valEl);
+}
+function buildGenel() {
+  statusEls.hero = h("div", { class: "hero offline", id: "statusCard" },
+    h("div", { class: "hero-top" },
+      h("div", { style: "min-width:0" },
+        h("div", { class: "eyebrow" }, h("span", { class: "live-dot" }), statusEls.eyebrow = h("span", null, "Canlı durum")),
+        statusEls.label = h("div", { class: "hero-label", "aria-live": "polite" }, "…"),
+        statusEls.sub = h("div", { class: "hero-sub" })),
+      statusEls.art = h("div", { class: "devices", html: deviceArt() })),
+    h("div", { class: "stats" },
+      stat("Yenileme", "", statusEls.fps = h("div", { class: "stat-v" }, "–")),
+      stat("Klavye", "", statusEls.kb = h("div", { class: "stat-v" }, "–")),
+      stat("Fare", "", statusEls.ms = h("div", { class: "stat-v" }, "–")),
+      stat("OLED ekran", "", statusEls.oled = h("div", { class: "stat-v" }, "–"))));
+
+  // exit colour: "theme" or [r,g,b]
+  const ec = get("exit_color", "theme");
+  let lastCustom = isRGB(ec) ? ec : [128, 144, 255];
+  const sid = nid("exit_color");
+  const sinp = h("input", { type: "color", id: sid, "aria-label": "Özel çıkış rengi" });
+  sinp.value = toHex(lastCustom);
+  sinp.addEventListener("input", () => { lastCustom = fromHex(sinp.value); set("exit_color", lastCustom); preview(lastCustom); });
+  const sw = h("span", { class: "swatch" }, sinp);
+  const seg = h("div", { class: "seg", role: "radiogroup", "aria-labelledby": "exitLbl" });
+  const mk = (val, label) => {
+    const inp = h("input", { type: "radio", name: "exit", value: val });
+    inp.checked = (val === "theme") === (get("exit_color", "theme") === "theme");
+    inp.addEventListener("change", () => {
+      if (!inp.checked) return;
+      if (val === "theme") set("exit_color", "theme"); else { set("exit_color", lastCustom); preview(lastCustom); }
+      sw.classList.toggle("hidden", val === "theme");
+    });
+    return h("label", null, inp, h("span", null, label));
+  };
+  seg.append(mk("theme", "Tema rengi"), mk("custom", "Özel renk"));
+  sw.classList.toggle("hidden", get("exit_color", "theme") === "theme");
+
+  return [
+    statusEls.hero,
+    card("Işık", null,
+      sliderRow("fps", "Yenileme hızı", "Işıkların saniyede kaç kez güncelleneceği. Yüksek değer daha akıcı, biraz daha fazla işlemci kullanır.",
+        { min: 10, max: 60, step: 1, def: 30, fmt: v => v + " FPS", dep: false }),
+      sliderRow("brightness_out_of_game", "Parlaklık", "Oyun dışındayken genel ışık parlaklığı.",
+        { min: 0, max: 1, step: 0.01, def: 1, fmt: pct, dep: false }),
+      row("Çıkış rengi", "Uygulama kapanınca ışıklarda kalacak renk.", [sw, seg], { labelId: "exitLbl" })),
+    buildBridgeCard(),
+  ];
+}
+
+const BRIDGE_DEFAULTS = { enabled: true, target: "auto", step: 2 };
+function buildBridgeCard() {
+  const D = BRIDGE_DEFAULTS;
+  const sid = nid("bridge.target");
+  const sel = h("select", { id: sid, class: "dev-select" });
+  const fill = (devices) => {
+    const cur = get("bridge.target", D.target);
+    const names = devices.filter(d => typeof d === "string" && d && d !== "auto");
+    if (cur !== "auto" && !names.includes(cur)) names.unshift(cur);
+    sel.replaceChildren(
+      h("option", { value: "auto" }, "Otomatik (şu an ses çıkan cihaz)"),
+      ...names.map(n => h("option", { value: n }, n)));
+    sel.value = cur;
+  };
+  fill([]);
+  api("GET", "/api/audio-devices")
+    .then(r => fill(r && Array.isArray(r.devices) ? r.devices : []))
+    .catch(() => {});
+  sel.addEventListener("change", () => set("bridge.target", sel.value));
+  const c = card("Ses tekerleği", null,
+    toggleRow("bridge.enabled", "Tekerlek tüm sesi kontrol etsin",
+      "SteelSeries Sonar açıkken klavyenin ses tekerleği sadece Game kanalını değiştirir. Bu açıkken tekerlek ve sessiz tuşu, sesin gerçekten çıktığı cihazı (hoparlör/kulaklık) kontrol eder; ses seviyesi OLED'de görünür.",
+      D.enabled),
+    row("Kontrol edilen cihaz", null, sel, { id: sid, dep: true }),
+    sliderRow("bridge.step", "Her tıkta", "Tekerleğin her tıkında ses seviyesinin ne kadar değişeceği.",
+      { min: 1, max: 10, step: 1, def: D.step, fmt: v => "%" + v }));
+  c.dataset.dep = "bridge.enabled";
+  return c;
+}
+
+/* ---------- Ekran senkronu ---------- */
+function buildEkran() {
+  const modeId = "modeLbl", whenId = "whenLbl";
+  const modes = choice("smode", "screen.mode", [
+    { v: "mirror", t: "Ayna", d: "Klavye ekranın küçük bir kopyası gibi davranır.", art: ART.mirror },
+    { v: "ambient", t: "Ambiyans", d: "Yumuşak geçişlerle ekranın genel rengi.", art: ART.ambient },
+  ], "mirror", modeId);
+  const c = card(null, null,
+    toggleRow("screen.enabled", "Ekran senkronu", "Açıkken ışıklar ekrandaki görüntüye göre renk alır.", true, { cls: "master" }),
+    h("div", { class: "row stack dep" },
+      h("div", { class: "row-text" }, h("span", { class: "row-label", id: modeId }, "Mod")),
+      h("div", { class: "row-ctrl" }, modes)),
+    row("Ne zaman", "Tam ekran oyun ve videolarda veya her durumda.",
+      segmented("swhen", "screen.when", [{ value: "fullscreen", label: "Sadece tam ekranda" }, { value: "always", label: "Her zaman" }], "fullscreen", whenId),
+      { labelId: whenId, dep: true }));
+  c.dataset.dep = "screen.enabled";
+  return [
+    c,
+    depCard("screen.enabled", card("Görüntü", "Renklerin klavyeye nasıl aktarılacağı.",
+      sliderRow("screen.saturation", "Doygunluk", "Renkleri daha canlı ya da daha sade yapar.",
+        { min: 0.5, max: 2.5, step: 0.05, def: 1.5, fmt: v => nf(v, 2) + "×" }),
+      sliderRow("screen.gamma", "Gama", "Düşük değer koyu tonları açar, yüksek değer kontrastı artırır.",
+        { min: 0.5, max: 1.5, step: 0.01, def: 0.85, fmt: v => nf(v, 2) }),
+      sliderRow("screen.brightness", "Parlaklık", "Ekran senkronu sırasındaki ışık parlaklığı.",
+        { min: 0, max: 1, step: 0.01, def: 1, fmt: pct }),
+      sliderRow("screen.smoothing", "Akıcılık / Yumuşatma", "Düşük değer daha yumuşak geçiş, yüksek değer daha hızlı tepki verir.",
+        { min: 0.05, max: 1, step: 0.01, def: 0.35, fmt: v => nf(v, 2) }),
+      sliderRow("screen.fps", "Ekran örnekleme hızı", "Ekranın saniyede kaç kez okunacağı.",
+        { min: 5, max: 60, step: 1, def: 20, fmt: v => v + " FPS" }))),
+  ];
+}
+
+/* ---------- Müzik ---------- */
+const MUSIC_DEFAULTS = { enabled: true, mode: "spectrum", color_source: "theme", color: [0, 200, 255],
+  sensitivity: 1.0, min_level: 0.02, smoothing: 0.5, beat_flash: true, mouse: true };
+function buildMuzik() {
+  const D = MUSIC_DEFAULTS;
+  const modeId = "mmodeLbl";
+  const modes = choice("mmode", "music.mode", [
+    { v: "spectrum", t: "Ekolayzır", d: "Her sütun bir frekans; bas solda, tiz sağda.", art: ART.spectrum },
+    { v: "pulse", t: "Nabız", d: "Tüm klavye sesle birlikte parlar.", art: ART.pulse },
+    { v: "ripple", t: "Dalga", d: "Her vuruşta ortadan halka yayılır.", art: ART.ripple },
+  ], D.mode, modeId, true);
+
+  const sw = swatch("music.color", "Müzik rengi", D.color);
+  const srcId = "msrcLbl";
+  const seg = segmented("msrc", "music.color_source",
+    [{ value: "theme", label: "Tema rengi" }, { value: "rainbow", label: "Gökkuşağı" }, { value: "custom", label: "Özel renk" }], D.color_source, srcId);
+  const paintSw = () => sw.el.classList.toggle("hidden", get("music.color_source", D.color_source) !== "custom");
+  seg.addEventListener("change", () => {
+    paintSw();
+    if (get("music.color_source") === "custom") preview(get("music.color", D.color));
+  });
+  paintSw();
+
+  const c = card(null, null,
+    toggleRow("music.enabled", "Müziğe tepki", "Bilgisayardan ses çalarken ışıklar müziğe göre hareket eder. Ses kesilince tema rengine döner.", D.enabled, { cls: "master" }),
+    h("div", { class: "row stack dep" },
+      h("div", { class: "row-text" }, h("span", { class: "row-label", id: modeId }, "Mod")),
+      h("div", { class: "row-ctrl" }, modes)),
+    row("Renk", "Efektlerin hangi renkte gösterileceği.", [sw.el, seg], { labelId: srcId, dep: true }));
+  c.dataset.dep = "music.enabled";
+
+  return [
+    callout("Öncelik sırası: League of Legends → Ekran senkronu (tam ekran) → Müzik → Tema rengi."),
+    c,
+    depCard("music.enabled", card("Ses", "Işıkların sese ne kadar ve nasıl tepki vereceği.",
+      sliderRow("music.sensitivity", "Hassasiyet", "Yüksek değer kısık seslerde de güçlü tepki verir.",
+        { min: 0.3, max: 3, step: 0.05, def: D.sensitivity, fmt: v => nf(v, 2) + "×" }),
+      sliderRow("music.min_level", "Sessizlik eşiği", "Bunun altındaki sesler müzik sayılmaz.",
+        { min: 0, max: 0.2, step: 0.005, def: D.min_level, fmt: v => "%" + nf(v * 100, 1) }),
+      sliderRow("music.smoothing", "Yumuşatma", "Düşük değer daha yumuşak geçiş, yüksek değer daha hızlı tepki verir.",
+        { min: 0.1, max: 1, step: 0.01, def: D.smoothing, fmt: v => nf(v, 2) }),
+      toggleRow("music.beat_flash", "Vuruş parlaması", "Bas vuruşlarında kısa bir parlama.", D.beat_flash, { dep: true }),
+      toggleRow("music.mouse", "Fare de tepki versin", "Üst LED tiz, orta LED orta sesler, logo bas.", D.mouse, { dep: true }))),
+  ];
+}
+
+/* ---------- OLED ---------- */
+const COUCOU_DEFAULTS = { enabled: true, oled: true, lights: true };
+const OLED_DEFAULTS = { enabled: true, idle_minutes: 5, idle_text: "BishaThemis", clock: true, music: true,
+  system: true, league: true, visualizer: true, mascot: true };
+function buildOled() {
+  const D = OLED_DEFAULTS;
+
+  // --- decorative 128x40 monochrome preview ---
+  const cv = h("canvas", { class: "oled-canvas", width: 128, height: 40, role: "img", "aria-label": "OLED ekran önizlemesi" });
+  const ctx = cv.getContext("2d");
+  let view = "clock", idleX = 0, idleDir = 1, timer = null;
+  const mono = () => { // threshold to pure black/white for an authentic 1-bit look
+    const img = ctx.getImageData(0, 0, 128, 40), d = img.data;
+    for (let i = 0; i < d.length; i += 4) { const v = d[i] > 110 ? 255 : 0; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; }
+    ctx.putImageData(img, 0, 0);
+  };
+  const idleText = () => (get("oled.idle_text", D.idle_text) || "").trim() || D.idle_text;
+  const draw = () => {
+    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, 128, 40);
+    ctx.fillStyle = "#fff"; ctx.textBaseline = "alphabetic";
+    if (view === "clock") {
+      ctx.font = "bold 22px Consolas, 'Cascadia Mono', monospace";
+      ctx.textAlign = "center"; ctx.fillText("23:41", 64, 24);
+      ctx.font = "10px Consolas, 'Cascadia Mono', monospace";
+      ctx.fillText("Per 18 Ara", 64, 36);
+    } else {
+      ctx.font = "bold 14px Consolas, 'Cascadia Mono', monospace";
+      ctx.textAlign = "left";
+      const w = Math.ceil(ctx.measureText(idleText()).width);
+      const blob = get("oled.mascot", D.mascot) ? 18 : 0;
+      const room = Math.max(0, 128 - w - blob);
+      idleX = clamp(idleX, 0, room);
+      ctx.fillText(idleText(), idleX, 25);
+      if (blob) { // tiny sleeping blob: rounded body, closed eyes, "z"
+        const bx = idleX + w + 4, by = 15;
+        ctx.beginPath(); ctx.ellipse(bx + 6, by + 6, 6, 5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#000"; ctx.fillRect(bx + 2, by + 5, 3, 1); ctx.fillRect(bx + 7, by + 5, 3, 1);
+        ctx.fillStyle = "#fff"; ctx.font = "bold 8px Consolas, monospace"; ctx.fillText("z", bx + 11, by + 1);
+      }
+    }
+    mono();
+  };
+  const tick = () => {
+    if (view !== "idle" || !cv.isConnected || cv.closest("section:not(.active)")) return;
+    ctx.font = "bold 14px Consolas, 'Cascadia Mono', monospace";
+    const room = Math.max(0, 128 - Math.ceil(ctx.measureText(idleText()).width) - (get("oled.mascot", D.mascot) ? 18 : 0));
+    idleX += idleDir;
+    if (idleX >= room || idleX <= 0) idleDir *= -1;
+    draw();
+  };
+  const setView = (v) => {
+    view = v;
+    for (const b of tabs.querySelectorAll("input")) b.checked = b.value === v;
+    clearInterval(timer);
+    if (v === "idle" && !REDUCED) timer = setInterval(tick, 120);
+    draw();
+  };
+  const tabs = h("div", { class: "seg", role: "radiogroup", "aria-label": "Önizleme ekranı" },
+    [["clock", "Saat"], ["idle", "Boşta"]].map(([v, t]) => {
+      const inp = h("input", { type: "radio", name: "oledview", value: v });
+      inp.checked = v === view;
+      inp.addEventListener("change", () => inp.checked && setView(v));
+      return h("label", null, inp, h("span", null, t));
+    }));
+  const previewCard = h("div", { class: "oled-stage" },
+    h("div", { class: "bezel" }, h("div", { class: "glass" }, cv)),
+    h("div", { class: "oled-foot" }, h("span", { class: "oled-cap" }, "Önizleme (temsili) · 128×40"), tabs));
+
+  // --- idle text input ---
+  const tid = nid("oled.idle_text");
+  const txt = h("input", { type: "text", class: "field text", id: tid, maxlength: 20, spellcheck: "false", autocomplete: "off",
+    "aria-describedby": tid + "-hint" });
+  txt.value = get("oled.idle_text", D.idle_text);
+  txt.addEventListener("input", () => { set("oled.idle_text", txt.value.slice(0, 20)); if (view !== "idle") setView("idle"); else draw(); });
+  txt.addEventListener("change", () => {
+    if (!txt.value.trim()) { txt.value = D.idle_text; set("oled.idle_text", D.idle_text); draw(); }
+  });
+  const counter = h("span", { class: "unit", "aria-hidden": "true" });
+  const count = () => counter.textContent = txt.value.length + "/20";
+  txt.addEventListener("input", count); count();
+
+  const master = card(null, null,
+    toggleRow("oled.enabled", "OLED ekranı kullan", "Apex 7'nin ekranında saat, şarkı, sistem ve LoL bilgilerini gösterir.", D.enabled, { cls: "master" }));
+
+  const idleCard = card("Boşta", null,
+    row("Boşta yazısı", "Bilgisayar kullanılmadığında ekranda kayan yazı.", [txt, counter], { id: tid, dep: true }),
+    sliderRow("oled.idle_minutes", "Bekleme süresi", "Bu süre boyunca klavye ve fare kullanılmazsa boşta ekranı açılır.",
+      { min: 1, max: 60, step: 1, def: D.idle_minutes, fmt: v => v + " dk" }),
+    noteRow("Ekran yanmasını önlemek için boşta yazısı yavaşça hareket eder.", IC.sleep));
+
+  const showCard = card("Gösterilecekler", null,
+    toggleRow("oled.clock", "Saat ve tarih", null, D.clock, { dep: true }),
+    toggleRow("oled.music", "Çalan şarkı (Spotify)", null, D.music, { dep: true }),
+    toggleRow("oled.visualizer", "Müzik çubukları", null, D.visualizer, { dep: true }),
+    toggleRow("oled.system", "İşlemci kullanımı", null, D.system, { dep: true }),
+    toggleRow("oled.mascot", "Maskot", "Saat ekranında imleci gözleriyle takip eden, hızlı tıklayınca başı dönen, boştayken uyuyan küçük maskot. Açıkken işlemci göstergesinin yerini alır.", D.mascot, { dep: true }),
+    toggleRow("oled.league", "League of Legends bilgileri", "Maç arama süresi, şampiyon seçimi, can/mana, K/D/A, altın, süre, maç sonucu ve LP", D.league, { dep: true }));
+
+  // fonts may not be ready on first paint
+  requestAnimationFrame(draw);
+  const CD = COUCOU_DEFAULTS;
+  const coucouCard = card("Claude Code (Coucou)", null,
+    toggleRow("coucou.enabled", "Claude etkinliğini göster",
+      "Coucou'nun kaydından Claude Code'un ne yaptığını okur: çalışıyor, izin bekliyor, bitti. Sadece okur.", CD.enabled),
+    toggleRow("coucou.oled", "OLED'de göster",
+      "Saat ekranında küçük Claude paneli; izin beklerken yanıp sönen uyarı; bitince süre ve araç sayısı.", CD.oled, { dep: true }),
+    toggleRow("coucou.lights", "Işıklarda göster",
+      "Çalışırken PrtSc/ScrLk/Pause turuncu nabız atar, izin beklerken klavye amber yanıp söner, bitince yeşil dalga. LoL maçı sırasında devre dışı.", CD.lights, { dep: true }));
+  coucouCard.dataset.dep = "coucou.enabled";
+  coucouCard.dataset.depDisable = "";
+
+  return [previewCard, master, depCard("oled.enabled", idleCard), depCard("oled.enabled", showCard), coucouCard];
+}
+
+/* ---------- Fare ---------- */
+function buildFare() {
+  const zones = [
+    { name: "Üst", desc: "Üstteki 2 LED" },
+    { name: "Orta", desc: "Ortadaki 2 LED" },
+    { name: "Logo", desc: "Avuç içindeki logo" },
+  ];
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 120 190"); svg.setAttribute("class", "mouse-svg");
+  svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "Fare üzerindeki üç ışık bölgesi");
+  svg.innerHTML = `
+    <rect class="body" x="10" y="6" width="100" height="178" rx="50"/>
+    <path class="line" d="M60 6v52M10 58h100"/>
+    <rect class="line" x="55" y="20" width="10" height="24" rx="5"/>
+    <g data-z="0"><rect class="zone" x="20" y="34" width="8" height="22" rx="4"/><rect class="zone" x="92" y="34" width="8" height="22" rx="4"/><text class="zt" x="38" y="45">1</text></g>
+    <g data-z="1"><rect class="zone" x="14" y="82" width="8" height="26" rx="4"/><rect class="zone" x="98" y="82" width="8" height="26" rx="4"/><text class="zt" x="34" y="95">2</text></g>
+    <g data-z="2"><circle class="zone" cx="60" cy="140" r="15"/><text class="zt" x="60" y="140">3</text></g>`;
+  const order = () => {
+    const o = get("mouse_zone_order", [0, 1, 2]);
+    return Array.isArray(o) && o.length === 3 ? o.slice() : [0, 1, 2];
+  };
+  const selects = [];
+  const rowsEl = h("div", { class: "zone-rows" });
+  const hl = (i, on) => {
+    svg.querySelector(`g[data-z="${i}"]`).classList.toggle("hl", on);
+    rowsEl.children[i].classList.toggle("hl", on);
+  };
+  const paint = () => {
+    const o = order();
+    o.forEach((v, i) => { selects[i].value = v; svg.querySelector(`g[data-z="${i}"] text`).textContent = (+v) + 1; });
+  };
+  zones.forEach((z, i) => {
+    const id = "mz" + i;
+    const sel = h("select", { id }, [0, 1, 2].map(v => h("option", { value: v }, "Kaynak " + (v + 1))));
+    sel.addEventListener("change", () => {
+      const o = order(); const nv = +sel.value; const j = o.indexOf(nv);
+      if (j !== -1 && j !== i) o[j] = o[i];
+      o[i] = nv; set("mouse_zone_order", o); paint();
+    });
+    selects.push(sel);
+    const r = h("div", { class: "zone-row" },
+      h("label", { for: id }, z.name, h("small", null, z.desc)), sel);
+    for (const ev of ["mouseenter", "focusin"]) r.addEventListener(ev, () => hl(i, true));
+    for (const ev of ["mouseleave", "focusout"]) r.addEventListener(ev, () => hl(i, false));
+    rowsEl.append(r);
+  });
+  paint();
+  return [
+    card("Bölge sırası", "Her fiziksel bölgenin hangi ışık kaynağını göstereceğini seçin. Aynı kaynağı seçerseniz iki bölge yer değiştirir.",
+      h("div", { class: "mouse-wrap" }, svg, rowsEl)),
+  ];
+}
+
+/* ---------- League of Legends ---------- */
+const FEATURES = {
+  skin_palette: ["Skin renkleri", "Seçtiğiniz skin'in renk paletini klavyeye yansıtır."],
+  items: ["Eşya slotları (1–6)", "1–6 tuşları envanterdeki eşyaların rengini alır."],
+  gold: ["Altın çubuğu", "Hedef altına ne kadar yaklaştığınızı gösterir."],
+  runes: ["Rün rengi", "Ana rün ağacınızın rengini kullanır."],
+  summoner_spells: ["Sihirdar büyüleri (D/F)", "D ve F tuşları seçtiğin büyünün renginde yanar."],
+  streaks: ["Seri efektleri", "Çift, üçlü, dörtlü ve beşli öldürmelerde efekt."],
+  teamfight: ["Takım savaşı", "Yoğun çatışmalarda ışıklar hareketlenir."],
+  ally_death: ["Takım arkadaşı ölümü", "Bir takım arkadaşınız öldüğünde kısa uyarı."],
+  map_tint: ["Harita tonu", "Bulunduğunuz bölgeye göre hafif renk tonu."],
+  respawn_countdown: ["Dirilme geri sayımı", "Ölüyken dirilmeye kalan süreyi gösterir."],
+  lp_result: ["Dereceli LP sonucu", "Maç sonunda kazanılan veya kaybedilen LP."],
+  invites: ["Lobi daveti", "Bir davet geldiğinde ışıklar yanıp söner."],
+  friends: ["Arkadaş çevrimiçi", "Bir arkadaşınız çevrimiçi olduğunda kısa bildirim."],
+  summoner_level: ["Sihirdar seviyesi", "İstemcide sihirdar seviyesi ilerlemesi."],
+  mouse_zones: ["Fare göstergesi", "Fare bölgeleri can, mana ve şampiyon rengini gösterir."],
+};
+const COLOR_GROUPS = [
+  ["Sıra ve seçim", { queue: "Sırada", queue2: "Sırada (2. renk)", match_found: "Maç bulundu", team: "Takım", ban: "Yasaklama", no_champion: "Şampiyon seçilmedi" }],
+  ["Oyun", { dead: "Ölü", low_health: "Düşük can", critical: "Kritik can", mana: "Mana", energy: "Enerji", fury: "Öfke", gold: "Altın", item_unknown: "Bilinmeyen eşya" }],
+  ["Olaylar", { kill: "Öldürme", assist: "Asist", first_blood: "İlk kan", level_up: "Seviye atlama", ace: "As", herald: "Vadinin Alameti", baron: "Baron", structure: "Yapı yıkımı", streak: "Seri" }],
+  ["Maç sonu", { win: "Zafer", win2: "Zafer (2. renk)", lose: "Bozgun" }],
+  ["İstemci", { invite: "Davet", friend_online: "Arkadaş çevrimiçi" }],
+];
+
+function buildLeague() {
+  const master = card(null, null,
+    toggleRow("league.enabled", "League of Legends efektleri", "Oyun ve istemci olaylarına göre ışıklar değişir.", true, { cls: "master" }));
+
+  const feats = get("league.features", {}) || {};
+  const featKeys = [...Object.keys(FEATURES).filter(k => k in feats), ...Object.keys(feats).filter(k => !(k in FEATURES))];
+  const featCard = card("Özellikler", null,
+    featKeys.map(k => toggleRow("league.features." + k, FEATURES[k] ? FEATURES[k][0] : k, FEATURES[k] ? FEATURES[k][1] : null, true, { dep: true })));
+
+  // Q/W/E/R as keycaps — the colour input sits invisibly on top of each cap
+  const keys = h("div", { class: "keys" });
+  for (const k of ["Q", "W", "E", "R"]) {
+    const path = "league.abilities.colors." + k;
+    const id = nid(path);
+    const cap = h("label", { class: "keycap", for: id, title: k + " yeteneği rengi" });
+    const paint = (rgb) => cap.style.setProperty("--kc", toHex(rgb));
+    const inp = h("input", { type: "color", id, "aria-label": k + " yeteneği rengi" });
+    inp.value = toHex(get(path, [255, 255, 255]));
+    inp.addEventListener("input", () => { const rgb = fromHex(inp.value); set(path, rgb); preview(rgb); paint(rgb); });
+    paint(get(path, [255, 255, 255]));
+    cap.append(inp, h("b", null, k), h("span", { class: "bar" }));
+    keys.append(cap);
+  }
+  const up = swatch("league.abilities.upgrade_color", "Yükseltme rengi", [255, 255, 255]);
+  const abilCard = card("Yetenekler", "Q/W/E/R tuşları yetenek seviyesine göre yanar (oyundaki yetenek çubuğu gibi).",
+    toggleRow("league.abilities.enabled", "Yetenek tuşları", "Açılan yetenekler kendi renginde, seviye arttıkça daha parlak yanar.", true, { dep: true }),
+    row("Tuş renkleri", "Bir tuşa tıklayarak rengini değiştirin.", keys, { dep: true }),
+    row("Yükseltme rengi", "Yetenek puanı harcanabildiğinde gösterilir.", up.el, { dep: true, id: up.id }),
+    sliderRow("league.abilities.unlearned_brightness", "Öğrenilmemiş yetenek parlaklığı", "Henüz öğrenilmemiş yeteneklerin parlaklığı.",
+      { min: 0, max: 1, step: 0.01, def: 0, fmt: pct }));
+
+  const thrCard = card("Eşikler ve zamanlama", null,
+    sliderRow("league.thresholds.low_health", "Düşük can", "Can bu oranın altına düşünce uyarı rengi.",
+      { min: 0.05, max: 0.8, step: 0.01, def: 0.35, fmt: pct }),
+    sliderRow("league.thresholds.critical_health", "Kritik can", "Can bu oranın altına düşünce kritik uyarı.",
+      { min: 0.02, max: 0.5, step: 0.01, def: 0.15, fmt: pct }),
+    sliderRow("league.thresholds.low_resource", "Düşük mana / enerji", "Kaynak bu oranın altına düşünce uyarı.",
+      { min: 0.02, max: 0.5, step: 0.01, def: 0.10, fmt: pct }),
+    numberRow("league.gold_target", "Altın hedefi", "Altın çubuğunun dolması için gereken miktar.",
+      { min: 100, max: 20000, step: 100, def: 3000, unit: "altın" }),
+    sliderRow("league.game_base_brightness", "Oyun içi taban parlaklık", "Efektler dışında klavyenin oyun içi parlaklığı.",
+      { min: 0, max: 1, step: 0.01, def: 0.55, fmt: pct }),
+    sliderRow("league.result_seconds", "Maç sonucu süresi", "Zafer veya bozgun efektinin ne kadar süreceği.",
+      { min: 3, max: 60, step: 1, def: 15, fmt: v => v + " sn" }));
+
+  const colors = get("league.colors", {}) || {};
+  const known = new Set();
+  const colorBody = h("div", { class: "card dep" });
+  const grid = (map) => h("div", { class: "swatch-grid" }, Object.entries(map).map(([k, name]) => {
+    const sw = swatch("league.colors." + k, name, undefined, rgb => { item.title = name + " · " + toHex(rgb).toUpperCase(); });
+    const item = h("div", { class: "sw-item", title: name + " · " + toHex(colors[k]).toUpperCase() }, sw.el, h("label", { for: sw.id }, name));
+    return item;
+  }));
+  for (const [title, map] of COLOR_GROUPS) {
+    const present = Object.fromEntries(Object.entries(map).filter(([k]) => { known.add(k); return k in colors; }));
+    if (Object.keys(present).length) colorBody.append(h("div", { class: "swatch-group" }, h("div", { class: "swatch-title" }, title), grid(present)));
+  }
+  const unknown = Object.keys(colors).filter(k => !known.has(k) && isRGB(colors[k]));
+  if (unknown.length) colorBody.append(h("div", { class: "swatch-group" }, h("div", { class: "swatch-title" }, "Diğer"), grid(Object.fromEntries(unknown.map(k => [k, k])))));
+  const colorCard = h("div", { class: "group" },
+    h("div", { class: "group-head" }, h("div", null, h("h2", null, "Renkler"), h("p", null, "Bir renge tıklayınca klavye ve farede kısa bir önizleme görünür."))),
+    colorBody);
+
+  return [
+    callout("Sadece Riot'un resmi oyun verisini ve istemciden okumayı kullanır; oyuna hiçbir şey göndermez.", IC.shield),
+    master, ...[featCard, abilCard, thrCard, colorCard].map(c => depCard("league.enabled", c))];
+}
+
+/* ---------- Hakkında ---------- */
+function buildAbout() {
+  return [
+    h("div", { class: "about" },
+      h("div", { class: "mark", "aria-hidden": "true" }),
+      h("div", null,
+        h("h2", null, "RGB Sync"),
+        h("p", null, "Klavye ve fare ışıklarını League of Legends olaylarına, masaüstü tema rengine ve ekrandaki görüntüye göre senkronize eder."),
+        h("p", { style: "margin-top:8px;color:var(--text-3);font-size:12.5px", id: "aboutVer" }, "Sürüm –"))),
+    card("Dosyalar", null,
+      row("Ayar dosyası", "Bu sayfadaki tüm ayarlar uygulama klasöründeki config.json dosyasına kaydedilir ve yaklaşık 1 saniye içinde uygulanır.", h("code", null, "rgbsync\\config.json")),
+      row("Gizlilik", "Ayarlar yalnızca bu bilgisayarda kalır; arayüz sadece yerel uygulamayla konuşur.", h("code", null, "127.0.0.1"))),
+  ];
+}
+
+/* dependent cards dim when master toggle is off */
+const deps = [];
+function depCard(path, el) { deps.push([path, el]); return el; }
+function syncDeps() {
+  for (const [p, el] of deps) el.classList.toggle("dep-off", !get(p, true));
+  document.querySelectorAll('[data-dep]').forEach(el => {
+    const off = !get(el.dataset.dep, true);
+    el.classList.toggle("dim", off);
+    if ("depDisable" in el.dataset) el.querySelectorAll(".dep input").forEach(i => { i.disabled = off; });
+  });
+}
+
+/* ================= Navigation ================= */
+const nav = $("#nav"), pagesEl = $("#pages"), mainEl = $("#main");
+function go(id, focus) {
+  const p = PAGES.find(x => x.id === id) || PAGES[0];
+  for (const b of nav.querySelectorAll("button")) {
+    if (b.dataset.id === p.id) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  }
+  for (const s of pagesEl.querySelectorAll("section")) s.classList.toggle("active", s.dataset.page === p.id);
+  $("#pageTitle").textContent = p.title;
+  $("#pageDesc").textContent = p.desc;
+  mainEl.scrollTop = 0;
+  if (location.hash !== "#" + p.id) history.replaceState(null, "", "#" + p.id);
+  if (focus) nav.querySelector(`[data-id="${p.id}"]`).focus();
+}
+let lastGroup = null;
+for (const p of PAGES) {
+  if (p.group !== lastGroup) {
+    if (lastGroup) nav.append(h("div", { class: "nav-sep", "aria-hidden": "true" }));
+    nav.append(h("div", { class: "nav-group", "aria-hidden": "true" }, p.group));
+    lastGroup = p.group;
+  }
+  nav.append(h("button", { type: "button", "data-id": p.id, title: p.title, onclick: () => go(p.id),
+    html: ICONS[p.id] + `<span class="nav-label">${p.title}</span>` }));
+}
+nav.addEventListener("keydown", e => {
+  const btns = [...nav.querySelectorAll("button")]; const i = btns.indexOf(document.activeElement);
+  if (i < 0) return;
+  let n = null;
+  if (e.key === "ArrowDown" || e.key === "ArrowRight") n = (i + 1) % btns.length;
+  if (e.key === "ArrowUp" || e.key === "ArrowLeft") n = (i - 1 + btns.length) % btns.length;
+  if (e.key === "Home") n = 0;
+  if (e.key === "End") n = btns.length - 1;
+  if (n != null) { e.preventDefault(); go(btns[n].dataset.id, true); }
+});
+mainEl.addEventListener("scroll", () => mainEl.classList.toggle("scrolled", mainEl.scrollTop > 4), { passive: true });
+
+/* ================= Status polling ================= */
+const LABELS = { tema: "Tema rengi", ekran: "Ekran senkronu", muzik: "Müzik", onizleme: "Önizleme", oyunda: "Oyunda", baslatiliyor: "Başlatılıyor" };
+function liveColor(st) {
+  for (const k of ["color", "rgb", "theme_color", "theme"]) if (isRGB(st[k])) return toHex(st[k]);
+  return null;
+}
+function setDot(el, on, text) {
+  el.replaceChildren(h("span", { class: "dot " + (on ? "on" : "off") }), h("span", null, text));
+}
+function setStatus(st) {
+  const hero = statusEls.hero;
+  const connDot = $("#connDot"), connTitle = $("#connTitle"), connSub = $("#connSub");
+  if (!st) {
+    if (hero) {
+      hero.className = "hero offline";
+      statusEls.eyebrow.textContent = "Bağlantı yok";
+      statusEls.label.textContent = "Uygulamaya ulaşılamıyor";
+      statusEls.sub.replaceChildren(h("span", null, "RGB Sync kapalı olabilir. Birkaç saniyede bir yeniden deneniyor…"));
+      statusEls.fps.textContent = "–"; statusEls.kb.textContent = "–"; statusEls.ms.textContent = "–"; statusEls.oled.textContent = "–";
+    }
+    connDot.className = "dot off"; connTitle.textContent = "bağlantı yok"; connSub.textContent = "yeniden deneniyor…";
+    $("#conn").title = "Bağlantı yok";
+    return;
+  }
+  const raw = st.label || "–";
+  const label = LABELS[raw] || (raw.charAt(0).toLocaleUpperCase("tr-TR") + raw.slice(1));
+  const phase = st.league_phase && st.league_phase !== "None" ? st.league_phase : null;
+  const hasOled = typeof st.oled === "string" && st.oled.trim() !== "";
+  const live = liveColor(st);
+  document.documentElement.style.setProperty("--live", live || "var(--accent-base)");
+
+  if (hero) {
+    const mode = raw === "ekran" ? " mode-screen" : raw === "muzik" ? " mode-music" : "";
+    hero.className = "hero" + mode;
+    // keyboard preview colour: live colour if the app reports one, else a sensible representation of the mode
+    let kb = live;
+    if (!kb) {
+      if (raw === "muzik" && get("music.color_source") === "custom") kb = toHex(get("music.color", [0, 200, 255]));
+      else if (raw === "ekran") kb = "#5b8cff";
+      else if (phase) kb = toHex(get("league.colors.team", [0, 120, 255]));
+      else kb = getComputedStyle(document.documentElement).getPropertyValue("--accent-base").trim() || "#8b9bff";
+    }
+    hero.style.setProperty("--kb", kb);
+    hero.style.setProperty("--glow", kb);
+    statusEls.eyebrow.textContent = "Şu anki ışık durumu";
+    statusEls.label.textContent = label;
+    const sub = [];
+    if (phase) sub.push(h("span", { html: IC.game + "<span></span>" }));
+    if (phase) sub[sub.length - 1].lastChild.textContent = "LoL: " + phase;
+    if (hasOled) { const s = h("span", { html: IC.screen + "<span></span>" }); s.lastChild.textContent = "OLED: " + st.oled; sub.push(s); }
+    if (!sub.length) sub.push(h("span", null, live ? "Canlı renk" : "Önizleme temsilidir"));
+    statusEls.sub.replaceChildren(...sub);
+    statusEls.fps.replaceChildren(typeof st.fps === "number" ? nf(st.fps, 0) : "–", h("small", null, "FPS"));
+    setDot(statusEls.kb, st.keyboard, st.keyboard ? "Bağlı" : "Bağlı değil");
+    setDot(statusEls.ms, st.mouse, st.mouse ? "Bağlı" : "Bağlı değil");
+    statusEls.oled.textContent = hasOled ? st.oled : (get("oled.enabled", true) ? "–" : "Kapalı");
+    statusEls.oled.title = hasOled ? st.oled : "";
+  }
+  const both = st.keyboard && st.mouse, any = st.keyboard || st.mouse;
+  connDot.className = "dot " + (both ? "on" : any ? "wait" : "off");
+  connTitle.textContent = label;
+  connSub.textContent = (typeof st.fps === "number" ? nf(st.fps, 0) + " FPS · " : "") + (both ? "Klavye + fare" : st.keyboard ? "Yalnız klavye" : st.mouse ? "Yalnız fare" : "Cihaz yok");
+  $("#conn").title = "Durum: " + label + " — " + connSub.textContent;
+  const v = $("#aboutVer"); if (v && st.version) v.textContent = "Sürüm " + st.version;
+}
+async function poll() {
+  try { setStatus(await api("GET", "/api/status")); } catch { setStatus(null); }
+  setTimeout(poll, 1500);
+}
+
+/* ================= Boot ================= */
+function fillDefaults(key, defs) {
+  if (!cfg[key] || typeof cfg[key] !== "object") cfg[key] = {};
+  for (const [k, v] of Object.entries(defs)) if (!(k in cfg[key])) cfg[key][k] = Array.isArray(v) ? v.slice() : v;
+}
+async function boot() {
+  try {
+    cfg = await api("GET", "/api/config");
+    if (!cfg || typeof cfg !== "object") throw new Error("geçersiz yanıt");
+  } catch (e) {
+    pagesEl.replaceChildren(h("div", { class: "empty" },
+      h("div", { class: "empty-ico", html: IC.plug }),
+      h("h3", null, "Ayarlar yüklenemedi"),
+      h("p", null, "RGB Sync uygulaması çalışıyor mu? Uygulama açıksa birkaç saniye sonra tekrar deneyin."),
+      h("button", { class: "btn primary", type: "button", onclick: () => {
+        pagesEl.replaceChildren(h("div", { class: "skeleton", role: "status", "aria-label": "Ayarlar yükleniyor" },
+          h("div", { class: "sk", style: "height:200px" }), h("div", { class: "sk", style: "height:150px" })));
+        boot();
+      } }, "Tekrar dene")));
+    return;
+  }
+  // fill missing sections with defaults (written on the next save)
+  fillDefaults("music", MUSIC_DEFAULTS);
+  fillDefaults("oled", OLED_DEFAULTS);
+  fillDefaults("bridge", BRIDGE_DEFAULTS);
+  fillDefaults("coucou", COUCOU_DEFAULTS);
+  deps.length = 0;
+  pagesEl.replaceChildren(...PAGES.map(p => h("section", { "data-page": p.id, "aria-labelledby": "pageTitle" }, p.build())));
+  syncDeps();
+  go((location.hash || "").slice(1) || "genel");
+}
+boot();
+poll();
+</script>
+</body>
+</html>
