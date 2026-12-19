@@ -1,0 +1,279 @@
+{
+  "fps": 30,
+  "brightness_out_of_game": 1,
+  "exit_color": "theme",
+  "mouse_zone_order": [
+    0,
+    1,
+    2
+  ],
+  "screen": {
+    "enabled": false,
+    "mode": "ambient",
+    "when": "fullscreen",
+    "fps": 30,
+    "saturation": 1.5,
+    "gamma": 0.85,
+    "brightness": 1,
+    "smoothing": 0.63
+  },
+  "music": {
+    "enabled": false,
+    "mode": "spectrum",
+    "color_source": "theme",
+    "color": [
+      0,
+      200,
+      255
+    ],
+    "sensitivity": 2.3,
+    "min_level": 0,
+    "smoothing": 0.74,
+    "beat_flash": true,
+    "mouse": true
+  },
+  "coucou": {
+    "enabled": false,
+    "oled": true,
+    "lights": true
+  },
+  "bridge": {
+    "enabled": true,
+    "target": "auto",
+    "step": 2
+  },
+  "oled": {
+    "enabled": true,
+    "idle_minutes": 5,
+    "idle_text": "RGB Sync",
+    "mascot": true,
+    "clock": true,
+    "music": true,
+    "system": true,
+    "league": true,
+    "visualizer": true
+  },
+  "league": {
+    "enabled": true,
+    "lockfiles": [],
+    "result_seconds": 15,
+    "game_base_brightness": 0.55,
+    "gold_target": 3000,
+    "features": {
+      "skin_palette": true,
+      "items": true,
+      "gold": true,
+      "runes": true,
+      "summoner_spells": true,
+      "streaks": true,
+      "teamfight": true,
+      "ally_death": true,
+      "map_tint": true,
+      "respawn_countdown": true,
+      "lp_result": true,
+      "invites": true,
+      "friends": true,
+      "summoner_level": true,
+      "mouse_zones": true
+    },
+    "abilities": {
+      "enabled": true,
+      "keys": {
+        "Q": 10,
+        "W": 18,
+        "E": 26,
+        "R": 34
+      },
+      "colors": {
+        "Q": [
+          0,
+          200,
+          255
+        ],
+        "W": [
+          0,
+          255,
+          80
+        ],
+        "E": [
+          255,
+          220,
+          0
+        ],
+        "R": [
+          255,
+          0,
+          60
+        ]
+      },
+      "upgrade_color": [
+        255,
+        255,
+        255
+      ],
+      "unlearned_brightness": 0
+    },
+    "thresholds": {
+      "low_health": 0.35,
+      "critical_health": 0.15,
+      "low_resource": 0.1
+    },
+    "colors": {
+      "queue": [
+        200,
+        155,
+        60
+      ],
+      "queue2": [
+        10,
+        200,
+        185
+      ],
+      "match_found": [
+        255,
+        210,
+        80
+      ],
+      "team": [
+        0,
+        120,
+        255
+      ],
+      "ban": [
+        255,
+        20,
+        20
+      ],
+      "no_champion": [
+        200,
+        155,
+        60
+      ],
+      "dead": [
+        255,
+        0,
+        0
+      ],
+      "low_health": [
+        255,
+        200,
+        0
+      ],
+      "critical": [
+        255,
+        30,
+        0
+      ],
+      "mana": [
+        0,
+        90,
+        255
+      ],
+      "energy": [
+        255,
+        230,
+        0
+      ],
+      "fury": [
+        255,
+        40,
+        0
+      ],
+      "kill": [
+        255,
+        255,
+        255
+      ],
+      "assist": [
+        150,
+        200,
+        255
+      ],
+      "first_blood": [
+        255,
+        120,
+        0
+      ],
+      "level_up": [
+        255,
+        200,
+        50
+      ],
+      "ace": [
+        255,
+        215,
+        0
+      ],
+      "herald": [
+        170,
+        0,
+        255
+      ],
+      "baron": [
+        160,
+        0,
+        255
+      ],
+      "structure": [
+        255,
+        140,
+        0
+      ],
+      "streak": [
+        255,
+        190,
+        0
+      ],
+      "gold": [
+        255,
+        170,
+        0
+      ],
+      "item_unknown": [
+        180,
+        180,
+        180
+      ],
+      "invite": [
+        255,
+        60,
+        200
+      ],
+      "friend_online": [
+        0,
+        220,
+        255
+      ],
+      "win": [
+        255,
+        200,
+        40
+      ],
+      "win2": [
+        0,
+        255,
+        120
+      ],
+      "lose": [
+        255,
+        0,
+        0
+      ]
+    }
+  },
+  "lang": "auto",
+  "devices": {
+    "backends": {
+      "openrgb": true,
+      "steelseries": true,
+      "razer": true,
+      "logitech": true,
+      "corsair": true,
+      "suki": true
+    },
+    "disabled": [],
+    "openrgb_host": "127.0.0.1",
+    "openrgb_port": 6742
+  },
+  "games": {}
+}

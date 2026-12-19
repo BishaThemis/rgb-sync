@@ -6,15 +6,35 @@ server, so other websites cannot change the settings.
 """
 import json
 import os
+import re
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PORT = 47820
-HERE = os.path.dirname(os.path.abspath(__file__))
-UI = os.path.join(HERE, "ui", "index.html")
-CONFIG = os.path.join(HERE, "config.json")
-VERSION = "1.0"
+import paths
+
+UI = paths.app_file("ui", "index.html")
+CONFIG = paths.CONFIG
+VERSION = "2.0.0-dev"
+ROUTES = {}  # (method, regex) -> fn(match, body) -> (code, obj); registered by the app with route()
+
+
+def route(method, pattern):
+    """Register an extra API route. PUT/POST routes automatically require the X-RGBSync header."""
+    def deco(fn):
+        ROUTES[(method, re.compile(pattern + "$"))] = fn
+        return fn
+    return deco
+
+
+def _dispatch(method, path, body_fn):
+    for (m, rx), fn in ROUTES.items():
+        if m == method:
+            mt = rx.match(path)
+            if mt:
+                return fn(mt, body_fn() if method != "GET" else None)
+    return None
 
 
 class State:
@@ -67,7 +87,7 @@ class Handler(BaseHTTPRequestHandler):
             except OSError:
                 return self._send(404, b"ui/index.html yok", "text/plain")
         if self.path == "/api/config":
-            return self._send(200, json.load(open(CONFIG, encoding="utf-8")))
+            return self._send(200, paths.load_config())
         if self.path == "/api/audio-devices":
             try:
                 return self._send(200, {"devices": STATE.devices()})
@@ -75,14 +95,25 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, {"devices": []})
         if self.path == "/api/status":
             return self._send(200, STATE.status)
-        return self._send(404, {"ok": False})
+        return self._extra("GET")
+
+    def _extra(self, method):
+        try:
+            r = _dispatch(method, self.path, self._body)
+        except Exception as e:
+            return self._send(500, {"ok": False, "error": str(e)})
+        if r is None:
+            return self._send(404, {"ok": False})
+        return self._send(*r)
 
     def _write_allowed(self):
         return self._host_ok() and self.headers.get("X-RGBSync") == "1"
 
     def do_PUT(self):
-        if self.path != "/api/config" or not self._write_allowed():
+        if not self._write_allowed():
             return self._send(403, {"ok": False, "error": "izin yok"})
+        if self.path != "/api/config":
+            return self._extra("PUT")
         try:
             save_config(self._body())
             return self._send(200, {"ok": True})
@@ -90,8 +121,10 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(400, {"ok": False, "error": str(e)})
 
     def do_POST(self):
-        if self.path != "/api/preview" or not self._write_allowed():
+        if not self._write_allowed():
             return self._send(403, {"ok": False, "error": "izin yok"})
+        if self.path != "/api/preview":
+            return self._extra("POST")
         try:
             b = self._body()
             rgb = tuple(max(0, min(255, int(v))) for v in b["rgb"])[:3]

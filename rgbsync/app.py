@@ -16,12 +16,13 @@ import time
 import winreg
 
 import effects as fx
-from gamesense import GameSense
+import paths
+from devices import DeviceManager, registry
+from games import Games
 from league import League
-from suki_kb import SukiKeyboard
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-CFG = json.load(open(os.path.join(HERE, "config.json"), encoding="utf-8"))
+HERE = paths.APP_DIR
+CFG = paths.load_config()
 
 
 def log(msg):
@@ -60,112 +61,16 @@ def theme_color():
 
 
 # ---------------------------------------------------------------- devices
-class MouseSender:
-    """Sends colors to SteelSeries GG from its own thread: the mouse zones, and with keyboard=True also a
-    per-key keyboard bitmap (Apex 7). GG can be slow or briefly unreachable (e.g. busy while a game
-    loads); that must never stall the light loop."""
-
-    def __init__(self, keyboard=False):
-        import threading
-        self.keyboard = keyboard
-        self.latest = None
-        self.event = threading.Event()
-        self.gs = None
-        self.ok = False
-        self.stopped = False
-        threading.Thread(target=self._run, daemon=True).start()
-
-    def send(self, zones, bitmap=None):
-        self.latest = (zones, bitmap)
-        self.event.set()
-
-    def _run(self):
-        last, last_t, fails = None, 0.0, 0
-        while not self.stopped:
-            self.event.wait(timeout=5)  # also wakes every 5 s to refresh, so GG keeps our color
-            self.event.clear()
-            item = self.latest
-            if item is None:
-                continue
-            now = time.time()
-            if item == last and now - last_t < 5:
-                continue
-            try:
-                if self.gs is None:
-                    self.gs = GameSense(keyboard=self.keyboard)
-                self.gs.zone_colors(item[0], item[1])
-                last, last_t, self.ok, fails = item, now, True, 0
-            except Exception as e:
-                self.ok = False
-                fails += 1
-                if fails in (1, 10) or fails % 100 == 0:
-                    log(f"fare (GG) yanit vermiyor, tekrar denenecek: {e}")
-                if fails % 5 == 0:
-                    self.gs = None  # re-register with GG (it may have restarted)
-                time.sleep(min(5, 0.5 * fails))
-            time.sleep(0.033 if self.keyboard else 0.066)  # max ~30 (keyboard) / ~15 (mouse only) updates/s
-
-    def stop(self):
-        self.stopped = True
-        try:
-            if self.gs:
-                self.gs.stop()
-        except Exception:
-            pass
-
-
-# Effects are drawn on the SUKI layout (16 columns x 6 rows, LED = col * 8 + row). A SteelSeries per-key
-# keyboard takes a 22 x 6 bitmap: columns 0-13 line up 1:1 with the SUKI layout (Esc/`/Tab/Caps/Shift,
-# 1-6, Q W E R, D F ... Backspace), the navigation block and numpad (14-21) share the right-most columns.
-APEX_W, APEX_H = 22, 6
-APEX_MAP = [(c if c <= 13 else 13 + round((c - 13) * 2 / 8)) * 8 + r for r in range(APEX_H) for c in range(APEX_W)]
-
-
-class Devices:
-    """Keyboard: the SUKI (own USB driver) if it is plugged in, otherwise a SteelSeries per-key keyboard
-    through GG (Apex 7). Mouse: always through GG."""
-
-    def __init__(self):
-        self.kb = None
-        try:
-            self.kb = SukiKeyboard()
-            self.kb.start_stream()
-            self.kind = "SUKI TKL RGB"
-        except Exception:
-            self.kind = "SteelSeries (GG)"
-        self.mouse = MouseSender(keyboard=self.kb is None)
-
-    def show(self, frame, mouse):
-        """mouse: one (r, g, b) for the whole mouse, or a list of 3 colors for its 3 LED zones."""
-        zones = list(mouse) if isinstance(mouse, list) else [tuple(mouse)] * 3
-        order = CFG.get("mouse_zone_order", [0, 1, 2])
-        zones = [tuple(int(v) for v in zones[i]) for i in order]
-        if self.kb is not None:
-            self.kb.frame(frame)
-            self.mouse.send(zones)
-        else:
-            self.mouse.send(zones, [list(frame[i]) for i in APEX_MAP])
-
-    def close(self):
-        try:
-            if self.kb is not None:
-                c = theme_color() if CFG["exit_color"] == "theme" else tuple(CFG["exit_color"])
-                self.kb.static(c)
-                self.kb.close()
-        finally:
-            self.mouse.stop()  # GG then shows its own saved lighting again
-
-
 class OledSender:
-    """Draws the Apex 7 OLED ~10 times a second from its own thread and sends only changed pictures
-    (plus a refresh every 5 s), through the same GG connection as the lights."""
+    """Draws the 128x40 OLED (SteelSeries Apex and other screened devices) ~10 times a second from its own
+    thread and sends only changed pictures (plus a refresh every 5 s)."""
 
-    def __init__(self, league, analyzer):
+    def __init__(self, league, analyzer, manager):
         import threading
         import oled
         self.screen = oled.Oled(CFG.setdefault("oled", {}), oled.NowPlaying())
-        self.league, self.analyzer = league, analyzer
-        self.dev = None
+        self.league, self.analyzer, self.manager = league, analyzer, manager
+        self.game = None  # active non-League Game integration (for its OLED lines)
         threading.Thread(target=self._run, daemon=True).start()
 
     def _run(self):
@@ -173,40 +78,50 @@ class OledSender:
         last, last_t, was_on = None, 0.0, False
         while True:
             time.sleep(0.1)
-            gs = getattr(getattr(self.dev, "mouse", None), "gs", None)
-            if gs is None:
+            targets = self.manager.oled_devices()
+            if not targets:
                 continue
             self.screen.cfg = CFG.setdefault("oled", {})
             on = self.screen.cfg.get("enabled", True)
             try:
                 if not on:
                     if was_on:
-                        gs.oled([0] * 640)  # blank it; GG takes the screen back shortly after
+                        for d in targets:
+                            d.oled([0] * 640)  # blank it; the vendor app takes the screen back shortly after
                         was_on = False
                     continue
                 was_on = True
                 now = time.time()
                 music_on = CFG.get("music", {}).get("enabled", True) and self.analyzer.playing()
                 lg = self.league if CFG["league"].get("enabled", True) else None
+                self.screen.game_lines = self.game.oled_lines(now) if self.game is not None else None
                 img = self.screen.render(now, lg, self.analyzer, music_on)
                 if img != last or now - last_t > 5:
-                    gs.oled(img)
+                    for d in targets:
+                        d.oled(img)
                     last, last_t = img, now
                 webui.STATE.status["oled"] = self.screen.label
             except Exception:
-                time.sleep(1)  # GG busy: try again later
+                time.sleep(1)  # device service busy: try again later
 
 
-def connect_devices():
-    """At login the keyboard or SteelSeries GG may not be ready yet: keep retrying."""
-    while True:
-        try:
-            dev = Devices()
-            log(f"klavye: {dev.kind} (fare GG uzerinden)")
-            return dev
-        except Exception as e:
-            log(f"klavye hazir degil, 5 sn sonra tekrar: {e}")
-            time.sleep(5)
+def register_routes(manager, games):
+    import webui
+
+    @webui.route("GET", "/api/devices")
+    def _devices(m, body):
+        return 200, {"devices": manager.status(), "backends": manager.backends_status()}
+
+    @webui.route("GET", "/api/games")
+    def _games(m, body):
+        return 200, {"games": games.info(time.time())}
+
+    @webui.route("POST", r"/api/games/([a-z0-9_]+)/install")
+    def _install(m, body):
+        g = games.get(m.group(1))
+        if g is None:
+            return 404, {"ok": False, "error": "unknown game"}
+        return 200, g.install()
 
 
 def single_instance():
@@ -219,7 +134,8 @@ def single_instance():
 # ---------------------------------------------------------------- main
 def main():
     if sys.stdout is None:  # started hidden with pythonw: log to a file next to the script
-        sys.stdout = sys.stderr = open(os.path.join(HERE, "rgbsync.log"), "a", encoding="utf-8", buffering=1)
+        os.makedirs(paths.DATA_DIR, exist_ok=True)
+        sys.stdout = sys.stderr = open(paths.LOG, "a", encoding="utf-8", buffering=1)
     sim = "--sim" in sys.argv
     if not sim:
         single_instance()
@@ -238,22 +154,25 @@ def main():
         log("ayar sunucusu: " + ("http://127.0.0.1:%d" % webui.PORT if webui.start() else "port dolu, baslatilamadi"))
     screen_sync = screen.ScreenSync(CFG.setdefault("screen", {}))
     fps_count, fps_t0 = 0, time.time()
-    dev = connect_devices()
+    registry.set_config(CFG)
+    dev = DeviceManager(CFG.setdefault("devices", {}))
+    games = Games(CFG)
+    games.start()
+    register_routes(dev, games)
     import volume_bridge
     bridge = volume_bridge.VolumeBridge(CFG.setdefault("bridge", {"enabled": True, "target": "auto", "step": 2}))
     webui.STATE.devices = bridge.device_names
-    oled_sender = OledSender(league, analyzer)
+    oled_sender = OledSender(league, analyzer, dev)
     oled_sender.screen.bridge = bridge
     import coucou
     claude = coucou.ClaudeActivity()
     oled_sender.screen.claude = claude
     claude_prev, claude_fx = "idle", []
-    oled_sender.dev = dev
     frame_dt = 1.0 / CFG["fps"]
     log("RGB Sync calisiyor.")
     shown, last_label = None, None
-    cfg_path = os.path.join(HERE, "config.json")
-    cfg_mtime, next_cfg_check = os.path.getmtime(cfg_path), 0
+    cfg_path = paths.CONFIG
+    cfg_mtime, next_cfg_check = (os.path.getmtime(cfg_path) if os.path.exists(cfg_path) else 0), 0
     try:
         while True:
             now = time.time()
@@ -262,8 +181,11 @@ def main():
                 try:
                     m = os.path.getmtime(cfg_path)
                     if m != cfg_mtime:
-                        new = json.load(open(cfg_path, encoding="utf-8"))
+                        new = paths.load_config()
                         CFG.clear(); CFG.update(new)
+                        dev.cfg = CFG.setdefault("devices", {})
+                        dev.reload()
+                        games.reload(CFG)
                         if league is not None:
                             league.cfg = CFG["league"]
                         screen_sync.cfg = CFG.setdefault("screen", {})
@@ -285,7 +207,11 @@ def main():
                 except Exception as e:  # never let a client/API hiccup kill the lights
                     log(f"lol hatasi: {e!r}")
                     out = None
-            # League has the lights: stop capturing the screen and analysing audio (saves CPU/GPU in game)
+            active_game = None
+            if out is None:  # other games (CS2, Dota 2, Rocket League, ...): first active one wins
+                active_game, out = games.render(now, theme)
+            oled_sender.game = active_game
+            # A game has the lights: stop capturing the screen and analysing audio (saves CPU/GPU in game)
             busy = out is not None
             screen_sync.paused = busy
             o = CFG.get("oled", {})
@@ -313,7 +239,7 @@ def main():
             # Claude Code (via Coucou): accent on the lights, never during a League game
             cc = CFG.setdefault("coucou", {"enabled": True, "lights": True, "oled": True})
             oled_sender.screen.cfg["claude"] = cc.get("enabled", True) and cc.get("oled", True)
-            if cc.get("enabled", True) and cc.get("lights", True) and not (league and league.game):
+            if cc.get("enabled", True) and cc.get("lights", True) and not (league and league.game) and active_game is None:
                 st = claude.snapshot()["state"]
                 if st == "done" and claude_prev != "done":
                     claude_fx.append(fx.Overlay("sweep_right", (0, 255, 120), now, 1.4))
@@ -341,23 +267,15 @@ def main():
                 last_label = label
             fps_count += 1
             if now - fps_t0 >= 2:
-                webui.STATE.status.update(label=label, keyboard=(dev.kb is not None) or dev.mouse.ok, mouse=dev.mouse.ok, fps=round(fps_count / (now - fps_t0), 1),
+                webui.STATE.status.update(label=label, keyboard=dev.any_ok("keyboard"), mouse=dev.any_ok("mouse"),
+                                          fps=round(fps_count / (now - fps_t0), 1),
                                           league_phase=getattr(league, "phase", None) if league else None,
+                                          game=active_game.id if active_game is not None else None,
                                           theme_color=[int(v) for v in theme])
                 fps_count, fps_t0 = 0, now
             else:
                 webui.STATE.status["label"] = label
-            try:
-                dev.show(frame, mouse)
-            except Exception as e:  # keyboard unplugged, GG restarted, ...
-                log(f"cihaz hatasi: {e}; yeniden baglaniliyor")
-                webui.STATE.status.update(keyboard=False, mouse=False)
-                try:
-                    dev.kb.close()
-                except Exception:
-                    pass
-                dev = connect_devices()
-                oled_sender.dev = dev
+            dev.show(frame, mouse)  # never blocks: each backend sends from its own thread
             if sim and league.done(now):
                 break
             time.sleep(max(0.0, frame_dt - (time.time() - now)))
@@ -365,7 +283,7 @@ def main():
         pass
     finally:
         try:
-            dev.close()
+            dev.close(theme_color() if CFG["exit_color"] == "theme" else tuple(CFG["exit_color"]))
         except Exception:
             pass
         log("Kapatildi.")
