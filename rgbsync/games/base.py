@@ -56,4 +56,5 @@ class Game:
 
     def info(self, now):
         return {"id": self.id, "name": self.name, "api": self.vendor_api, "enabled": self.cfg.get("enabled", True),
-                "active": bool(self.active(now)), "setup": self.setup(), "status": self.status()}
+                "active": bool(self.active(now)), "setup": self.setup(), "status": self.status(),
+                "defaults": type(self).defaults()}

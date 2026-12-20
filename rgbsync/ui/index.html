@@ -353,8 +353,10 @@ code { font-family: var(--mono); font-size: 12px; background: var(--panel-2); pa
 .hero-sub span { display: inline-flex; align-items: center; gap: 6px; }
 .hero-sub svg { width: 14px; height: 14px; color: var(--text-3); }
 
-.devices { position: relative; width: 320px; height: 132px; flex: none; }
-.devices svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.devices { position: relative; width: 340px; height: 132px; flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 16px; }
+.devices svg { display: block; overflow: visible; }
+.devices .kb-svg { width: 264px; height: 120px; flex: 0 1 auto; min-width: 0; }
+.devices .ms-svg { width: 56px; height: 100px; flex: none; }
 .dev-body { fill: color-mix(in oklab, var(--panel-3) 85%, black); stroke: var(--line-2); stroke-width: 1; }
 .key { fill: color-mix(in oklab, var(--kb, #888) 82%, black); transition: fill .5s var(--ease); }
 .kb-glow { fill: var(--kb, #888); opacity: .5; filter: blur(16px); transition: fill .5s var(--ease); }
@@ -462,6 +464,117 @@ code { font-family: var(--mono); font-size: 12px; background: var(--panel-2); pa
 .pill { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: 999px; background: var(--panel-3); font-size: 11.5px; color: var(--text-2); box-shadow: inset 0 0 0 1px var(--line); }
 
 /* =====================================================================
+   Devices, games, Windows appearance
+   ===================================================================== */
+.page-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -4px 0 28px; font-size: 12.5px; color: var(--text-3); }
+.btn { display: inline-flex; align-items: center; gap: 7px; text-decoration: none; }
+.btn svg { width: 15px; height: 15px; flex: none; }
+.btn.sm { height: 30px; padding: 0 12px; font-size: 12.5px; }
+.btn.ghost { background: transparent; box-shadow: inset 0 0 0 1px var(--line-2); color: var(--text-2); }
+.btn.ghost:hover { background: var(--hover); color: var(--text); }
+.btn:disabled { opacity: .55; cursor: default; }
+.btn.busy svg { animation: spin .9s linear infinite; }
+.linkbtn { display: inline-flex; align-items: center; gap: 4px; background: none; border: 0; padding: 0; cursor: pointer; color: var(--text-2); font-size: 12.5px; font-weight: 500; }
+.linkbtn:hover { color: var(--text); }
+.linkbtn svg { width: 13px; height: 13px; }
+.state { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--text-3); white-space: nowrap; max-width: 200px; overflow: hidden; text-overflow: ellipsis; }
+.state .dot { width: 7px; height: 7px; box-shadow: none !important; }
+.dot.idle { background: var(--line-3); }
+.empty.soft { padding: 36px 24px 40px; gap: 8px; }
+.empty.soft .empty-ico { width: 44px; height: 44px; border-radius: 13px; background: var(--panel-2); color: var(--text-3); box-shadow: inset 0 0 0 1px var(--line); }
+.empty.soft .empty-ico svg { width: 21px; height: 21px; }
+.empty.soft h3 { font-size: 15.5px; }
+.empty.soft p { color: var(--text-3); font-size: 13px; max-width: 440px; }
+.empty-actions { margin-top: 10px; display: flex; gap: 8px; }
+.parked { opacity: .5; }
+
+.dev-list { display: grid; }
+.dev-row { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto auto; align-items: center; gap: 22px; padding: 14px 0; }
+.dev-row + .dev-row { border-top: 1px solid var(--line); }
+.dev-row.detected { grid-template-columns: 112px minmax(0, 1fr) auto; }
+.dev-thumb { width: 112px; height: 48px; display: flex; align-items: center; justify-content: center; --kb: var(--accent); }
+.dev-thumb svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.dev-thumb.t-mouse svg, .dev-thumb.t-headset svg { width: 44px; }
+.dev-thumb .key { fill: color-mix(in oklab, var(--kb) 70%, var(--panel-3)); }
+.dev-thumb.off .key, .dev-thumb.off .mz { fill: var(--panel-3); }
+.dev-thumb.off .mz-s { stroke: var(--line-3); }
+.dev-thumb.off .oled-win { opacity: .5; }
+.dev-name { display: block; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dev-meta { font-size: 12.5px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dev-meta.dim-meta { font-size: 12px; opacity: .8; }
+.dev-hint { margin-top: 4px; font-size: 12.5px; color: var(--text-2); }
+.dev-row.no-ctrl .ctrl-gap { width: 40px; }
+.dev-hint { margin-top: 4px; font-size: 12.5px; color: var(--text-2); }
+.hidden-devs { margin-top: 6px; }
+.hidden-list { display: grid; gap: 4px; padding: 6px 0 2px 19px; font-size: 12.5px; color: var(--text-2); }
+.hidden-list span { color: var(--text-3); }
+details.adv summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12.5px; font-weight: 500; color: var(--text-3); padding: 8px 0 4px; }
+details.adv summary::-webkit-details-marker { display: none; }
+details.adv summary:hover { color: var(--text); }
+details.adv summary svg { width: 13px; height: 13px; transition: transform var(--t-fast); }
+details.adv[open] summary svg { transform: rotate(90deg); }
+details.adv > .card { margin-top: 2px; }
+.opt-body { display: grid; gap: 14px; padding: 10px 0 4px; width: 100%; }
+.opt-title { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); margin-bottom: 6px; }
+.feat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 2px 8px; margin-left: -8px; }
+.feat { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: var(--r-sm); font-size: 13px; cursor: pointer; min-width: 0; }
+.feat:hover { background: var(--hover); }
+.feat .switch { transform: scale(.82); transform-origin: left center; margin-right: -6px; flex: none; }
+.feat span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.game-error { font-size: 12.5px; color: var(--bad); }
+.field.area { width: 100%; min-height: 54px; resize: vertical; font: 12.5px var(--mono); padding: 8px 10px; }
+.shades { display: flex; gap: 0; margin-top: 10px; border-radius: 6px; overflow: hidden; width: max-content; box-shadow: inset 0 0 0 1px var(--line); }
+.shades:empty { display: none; }
+.shade { width: 26px; height: 10px; background: var(--c); }
+[hidden] { display: none !important; }
+.row.unavail .row-label { color: var(--text-3); }
+.row.unavail .switch { opacity: .45; cursor: not-allowed; }
+.mz-s { fill: none; stroke: var(--kb, #888); stroke-width: 2.2; transition: stroke .5s var(--ease); }
+.oled-win { fill: #000; stroke: var(--line-3); stroke-width: .8; }
+.oled-txt { fill: #e9ecf2; }
+.be-row .row-ctrl { gap: 18px; }
+.row.sub .row-ctrl { gap: 8px; }
+.field.host { width: 150px; }
+.field.port { width: 84px; }
+
+.game-list { display: grid; }
+.game { padding: 16px 0; transition: opacity var(--t-med); }
+.game + .game { border-top: 1px solid var(--line); }
+.game-head { display: flex; align-items: center; gap: 16px; }
+.game-mono { width: 34px; height: 34px; border-radius: 10px; flex: none; display: grid; place-items: center; font: 650 11.5px/1 var(--font-display); letter-spacing: .02em; color: var(--text-2); background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--line); }
+.game-mono.lol { color: #e6c56e; }
+.game-text { flex: 1 1 auto; min-width: 0; }
+.game-name { display: block; font-weight: 500; }
+.game-api { font-size: 12.5px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.game-body { margin: 10px 0 0 50px; display: grid; gap: 8px; justify-items: start; }
+.game.dim .game-body, .game.dim .game-mono { opacity: .5; }
+.game-setup { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--text-2); flex-wrap: wrap; }
+.game-setup .dot { width: 7px; height: 7px; }
+.setup-out.bad { color: var(--bad); }
+.game-note { font-size: 12.5px; color: var(--text-3); }
+.game-opts { width: 100%; }
+.game-opts summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12.5px; font-weight: 500; color: var(--text-2); border-radius: var(--r-xs); }
+.game-opts summary::-webkit-details-marker { display: none; }
+.game-opts summary:hover { color: var(--text); }
+.game-opts summary svg { width: 13px; height: 13px; transition: transform var(--t-fast); }
+.game-opts[open] summary svg { transform: rotate(90deg); }
+.game-opts .count { color: var(--text-3); font-weight: 400; }
+.game-opts .card { margin-top: 6px; }
+.game-opts .row { padding: 12px 0; min-height: 0; }
+.game-opts .row:first-child { border-top: 1px solid var(--line); }
+
+.presets { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.preset { width: 26px; height: 26px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; background: var(--c); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); transition: transform var(--t-fast) var(--ease), box-shadow var(--t-fast); }
+.preset:hover { transform: scale(1.08); }
+.preset[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--c); }
+.presets .swatch.custom { width: 26px; height: 26px; margin-left: 6px; }
+.presets .swatch.custom::before { content: ""; position: absolute; left: -9px; top: 4px; bottom: 4px; width: 1px; background: var(--line-2); }
+.accent-row.muted { opacity: .4; pointer-events: none; }
+.file { font-size: 13px; color: var(--text-2); max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; }
+.fit-select { width: 160px; }
+.about-ver { margin-top: 8px !important; color: var(--text-3) !important; font-size: 12.5px; }
+
+/* =====================================================================
    Loading / error / toast
    ===================================================================== */
 .skeleton { display: grid; gap: 14px; }
@@ -504,12 +617,17 @@ code { font-family: var(--mono); font-size: 12px; background: var(--panel-2); pa
   .conn { padding: 10px; justify-content: center; }
   .nav button[aria-current="page"]::before { left: -12px; }
   .topbar-inner, .content { padding-left: 28px; padding-right: 28px; }
-  .devices { width: 260px; height: 108px; }
+  .devices { width: 280px; height: 108px; }
+  .devices .kb-svg { width: 210px; height: 100px; }
+  .devices .ms-svg { width: 48px; height: 86px; }
 }
 @media (min-width: 1021px) { .nav-sep { display: none; } }
 @media (max-width: 760px) {
   .hero-top { grid-template-columns: 1fr; }
-  .devices { width: 100%; max-width: 320px; }
+  .devices { width: 100%; max-width: 340px; justify-content: flex-start; }
+  .dev-row { grid-template-columns: 84px minmax(0,1fr) auto; }
+  .dev-row .state { display: none; }
+  .dev-thumb { width: 84px; }
   .stats { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .stat:nth-child(3) { border-left: 0; }
   .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
@@ -531,7 +649,7 @@ code { font-family: var(--mono); font-size: 12px; background: var(--panel-2); pa
         <div class="brand-sub">Klavye ve fare ışıkları</div>
       </div>
     </div>
-    <nav class="nav" aria-label="Bölümler" id="nav"></nav>
+    <nav class="nav" id="nav"></nav>
     <div class="conn" id="conn" title="Bağlantı durumu">
       <span class="dot wait" id="connDot"></span>
       <span class="conn-text conn-title" id="connTitle">Bağlanıyor…</span>
@@ -565,39 +683,126 @@ code { font-family: var(--mono); font-size: 12px; background: var(--panel-2); pa
 <script>
 "use strict";
 
-/* ================= API (with file:// mock) ================= */
-const IS_FILE = location.protocol === "file:";
+/* ================= Project constants ================= */
+const GITHUB_REPO = ""; // TODO: set to "owner/repo" once the GitHub repository exists
+const GITHUB_URL = "https://github.com/" + GITHUB_REPO;
+const LICENSE = "MIT";
+
+/* ================= i18n =================
+   Turkish is the source language: every UI string is written in Turkish and passed through t().
+   DICT.<lang> maps a Turkish source string to its translation; a missing entry falls back to Turkish.
+   To add a language: add DICT.xx and an option to LANG_OPTIONS. */
+const DICT = { en: {} }; // filled at the end of this script
+let LANG = "tr";
+function t(s, vars) {
+  const D = DICT[LANG];
+  // singular forms: "<source>#1" is used when vars.n is 1 (English plurals)
+  let r = (D && vars && +vars.n === 1 && D[s + "#1"]) || (D && D[s]) || s;
+  if (vars) r = r.replace(/\{(\w+)\}/g, (_, k) => (vars[k] != null ? vars[k] : ""));
+  return r;
+}
+/* values that come from the backend: plain string, or {"tr": ..., "en": ...} */
+function tl(v) {
+  if (v == null) return "";
+  if (typeof v === "string") return v;
+  if (typeof v === "object") return v[LANG] || v.en || v.tr || Object.values(v).find(x => typeof x === "string") || "";
+  return String(v);
+}
+function resolveLang() {
+  const l = get("lang", "auto");
+  if (l === "tr" || l === "en") return l;
+  return (navigator.language || "en").toLowerCase().startsWith("tr") ? "tr" : "en";
+}
+const locale = () => (LANG === "tr" ? "tr-TR" : "en-US");
+
+/* ================= API (with mock data) =================
+   Mock mode: file:// pages, "?mock=1", or a hash ending in "&mock" (e.g. #cihazlar&mock).
+   In mock mode nothing is sent to the app. */
+const WANT_MOCK = location.protocol === "file:" || new URLSearchParams(location.search).get("mock") === "1" || /[&!]mock\b/.test(location.hash);
 let MOCK = null;
-if (IS_FILE) {
+if (WANT_MOCK) {
   MOCK = {
-    config: {"fps":30,"brightness_out_of_game":1.0,"exit_color":"theme","mouse_zone_order":[0,1,2],
+    config: {"fps":30,"brightness_out_of_game":1.0,"exit_color":"theme","mouse_zone_order":[0,1,2],"lang":"auto",
       "screen":{"enabled":true,"mode":"mirror","when":"fullscreen","fps":20,"saturation":1.5,"gamma":0.85,"brightness":1.0,"smoothing":0.35},
-      "league":{"enabled":true,"lockfiles":["C:\\Riot Games\\League of Legends\\lockfile"],"result_seconds":15,"game_base_brightness":0.55,"gold_target":3000,
+      "devices":{"backends":{"openrgb":true,"steelseries":true,"razer":true,"logitech":false,"corsair":true,"suki":true},"disabled":[],"openrgb_all":false,"openrgb_host":"127.0.0.1","openrgb_port":6742},
+      "games":{
+        "cs2":{"enabled":true,"port":47830,"install_dir":"","base_brightness":0.45,"low_ammo":0.25,"features":{"health":true,"ammo":true,"armor":true,"money":true,"kills":true,"flashbang":true,"burning":true,"smoke":true,"bomb":true,"round_result":true,"mouse_zones":true},"colors":{"ct":[40,110,255],"t":[255,140,0],"dead":[120,0,0],"kill":[255,30,30],"headshot":[255,255,255],"ammo":[255,210,60],"low_ammo":[255,0,0],"armor":[90,160,255],"money":[40,255,90],"bomb":[255,0,0],"mvp":[255,200,0]}},
+        "dota2":{"enabled":true,"port":47831,"install_dir":"","base_brightness":0.45,"gold_target":4000,"features":{"health":true,"mana":true,"abilities":true,"items":true,"gold":true,"day_night":true,"kills":true,"roshan":true,"result":true,"mouse_zones":true},"colors":{"radiant":[40,220,60],"dire":[230,40,30]}},
+        "rocket_league":{"enabled":false,"port":49123,"packet_rate":30,"install_dir":"","base_brightness":0.45,"features":{"boost":true,"score":true,"goals":true,"result":true},"colors":{"boost":[255,140,0],"enemy_goal":[255,0,0]}},
+        "f1":{"enabled":true,"listen_host":"127.0.0.1","port":20777,"max_speed_kmh":340,"base_color":[10,10,40],"features":{"rev_lights":true,"speed":true,"ers":true,"drs":true,"pit_limiter":true,"flags":true,"safety_car":true,"start_lights":true,"chequered":true,"mouse_zones":true},"colors":{"drs":[0,255,60],"pit":[0,120,255],"safety_car":[255,150,0],"ers":[255,220,0],"speed":[0,200,255]}},
+        "forza":{"enabled":true,"listen_host":"127.0.0.1","port":5300,"max_speed_kmh":300,"shift_at":0.92,"base_color":[20,0,40],"features":{"rev_bar":true,"speed":true,"pedals":true,"gear_flash":true,"tyre_slip":true,"mouse_zones":true},"colors":{"speed":[0,200,255],"throttle":[0,255,60],"brake":[255,0,0],"shift":[80,120,255]}},
+        "minecraft":{"enabled":true,"log_paths":[],"player_name":"","event_seconds":4,"colors":{"death":[255,0,0],"advancement":[80,255,80],"goal":[0,200,255],"challenge":[190,60,255],"join":[80,255,80]}}},
+"league":{"enabled":true,"lockfiles":["C:\\Riot Games\\League of Legends\\lockfile"],"result_seconds":15,"game_base_brightness":0.55,"gold_target":3000,
         "features":{"skin_palette":true,"items":true,"gold":true,"runes":true,"summoner_spells":true,"streaks":true,"teamfight":true,"ally_death":true,"map_tint":true,"respawn_countdown":true,"lp_result":true,"invites":true,"friends":true,"summoner_level":true,"mouse_zones":true},
         "abilities":{"enabled":true,"keys":{"Q":10,"W":18,"E":26,"R":34},"colors":{"Q":[0,200,255],"W":[0,255,80],"E":[255,220,0],"R":[255,0,60]},"upgrade_color":[255,255,255],"unlearned_brightness":0.0},
         "thresholds":{"low_health":0.35,"critical_health":0.15,"low_resource":0.10},
         "colors":{"queue":[200,155,60],"queue2":[10,200,185],"match_found":[255,210,80],"team":[0,120,255],"ban":[255,20,20],"no_champion":[200,155,60],"dead":[255,0,0],"low_health":[255,200,0],"critical":[255,30,0],"mana":[0,90,255],"energy":[255,230,0],"fury":[255,40,0],"kill":[255,255,255],"assist":[150,200,255],"first_blood":[255,120,0],"level_up":[255,200,50],"ace":[255,215,0],"herald":[170,0,255],"baron":[160,0,255],"structure":[255,140,0],"streak":[255,190,0],"gold":[255,170,0],"item_unknown":[180,180,180],"invite":[255,60,200],"friend_online":[0,220,255],"win":[255,200,40],"win2":[0,255,120],"lose":[255,0,0]}}},
+    devices: [
+      {"id":"steelseries:keyboard","name":"SteelSeries Apex 7","vendor":"SteelSeries","type":"keyboard","backend":"steelseries","layout":{"form":"full","per_key":true},"oled":true,"hid":"hid:1038:1612","connected":true},
+      {"id":"steelseries:mouse","name":"SteelSeries Rival 3 Gen 2","vendor":"SteelSeries","type":"mouse","backend":"steelseries","layout":{"zones":3},"oled":false,"hid":"hid:1038:1870","connected":true},
+      {"id":"corsair:mm700","name":"MM700 RGB","vendor":"Corsair","type":"mousepad","backend":"corsair","layout":{"zones":3},"oled":false,"hid":"hid:1b1c:1b9b","connected":true},
+      {"id":"openrgb:1","name":"Govee LED şerit","vendor":"Govee","type":"light","backend":"openrgb","layout":{"zones":12},"oled":false,"hid":null,"connected":true}],
+    backends: [
+      {"id":"suki","name":"SUKI","enabled":true,"running":true,"devices":0},
+      {"id":"steelseries","name":"SteelSeries GG","enabled":true,"running":true,"devices":2},
+      {"id":"razer","name":"Razer Chroma","enabled":true,"running":false,"devices":0},
+      {"id":"logitech","name":"Logitech G HUB","enabled":false,"running":false,"devices":0},
+      {"id":"corsair","name":"Corsair iCUE","enabled":true,"running":true,"devices":1},
+      {"id":"openrgb","name":"OpenRGB","enabled":true,"running":true,"devices":1}],
+    detected: [
+      {"id":"hid:1038:1612","vid":"1038","pid":"1612","product":"SteelSeries Apex 7","vendor":"SteelSeries","model":"Apex 7","name":"SteelSeries Apex 7","type":"keyboard","layout":{"form":"full","per_key":true},"oled":true,"rgb":true,"known":true,"backends":["steelseries","openrgb"],"status":"active","driven_by":["steelseries:keyboard"],"hint":null},
+      {"id":"hid:1038:1870","vid":"1038","pid":"1870","product":"Rival 3 Gen 2","vendor":"SteelSeries","model":"Rival 3 Gen 2","name":"SteelSeries Rival 3 Gen 2","type":"mouse","layout":{"zones":3},"oled":false,"rgb":true,"known":true,"backends":["steelseries","openrgb"],"status":"active","driven_by":["steelseries:mouse"],"hint":null},
+      {"id":"hid:1038:12c2","vid":"1038","pid":"12c2","product":"Arctis 7+","vendor":"SteelSeries","model":"Arctis 7+","name":"SteelSeries Arctis 7+","type":"headset","layout":{"zones":1},"oled":false,"rgb":null,"known":true,"backends":["steelseries"],"status":"unknown","driven_by":[],"hint":{"tr":"Kulaklığın ışığı SteelSeries GG'nin desteğine bağlı; şu an kontrol edilemiyor.","en":"Headset lighting depends on SteelSeries GG support; it can't be controlled right now."}},
+      {"id":"hid:1532:0257","vid":"1532","pid":"0257","product":"Razer Huntsman Mini","vendor":"Razer","model":"Huntsman Mini","name":"Razer Huntsman Mini","type":"keyboard","layout":{"form":"60","per_key":true},"oled":false,"rgb":true,"known":true,"backends":["razer","openrgb"],"status":"needs_software","driven_by":[],"hint":{"tr":"Razer Synapse'i Chroma Connect ile açın ya da OpenRGB'yi başlatın.","en":"Open Razer Synapse with Chroma Connect, or start OpenRGB."}},
+      {"id":"hid:1b1c:1b9b","vid":"1b1c","pid":"1b9b","product":"MM700 RGB","vendor":"Corsair","model":"MM700","name":"Corsair MM700 RGB","type":"mousepad","layout":{"zones":3},"oled":false,"rgb":true,"known":true,"backends":["corsair","openrgb"],"status":"active","driven_by":["corsair:mm700"],"hint":null},
+      {"id":"hid:046d:c52b","vid":"046d","pid":"c52b","product":"USB Receiver","vendor":"Logitech","model":null,"name":"Logitech USB Receiver","type":"receiver","layout":{},"oled":false,"rgb":false,"known":false,"backends":[],"status":"no_rgb","driven_by":[],"hint":null}],
+    games: [
+      {"id":"cs2","name":"Counter-Strike 2","api":"Valve Game State Integration","enabled":true,"active":false,
+        "setup":{"installed":false,"can_install":true,"path":null,"detail":{"tr":"Oyun klasörüne küçük bir yapılandırma dosyası eklenmesi gerekiyor.","en":"A small config file needs to be added to the game folder."}},"status":{"receiving":false,"last_data":null}},
+      {"id":"dota2","name":"Dota 2","api":"Valve Game State Integration","enabled":true,"active":false,
+        "setup":{"installed":true,"can_install":false,"path":null,"detail":""},"status":{"receiving":true,"last_data":0}},
+      {"id":"rocket_league","name":"Rocket League","api":"Psyonix Stats API","enabled":false,"active":false,
+        "setup":{"installed":true,"can_install":false,"path":null,"detail":""},"status":{"receiving":false,"last_data":null}},
+      {"id":"f1","name":"F1 24","api":"EA SPORTS F1 UDP telemetry","enabled":true,"active":false,
+        "setup":{"installed":true,"can_install":false,"path":null,"detail":{"tr":"Oyunda Telemetri ayarlarından UDP'yi açın (port 20777).","en":"Turn on UDP in the game's telemetry settings (port 20777)."}},"status":{"receiving":false,"last_data":null,"error":"Port 20777 başka bir program tarafından kullanılıyor (SimHub?)."}},
+      {"id":"forza","name":"Forza Horizon / Motorsport","api":"Forza Data Out (UDP)","enabled":true,"active":true,
+        "setup":{"installed":true,"can_install":false,"path":null,"detail":""},"status":{"receiving":true,"last_data":0}},
+      {"id":"minecraft","name":"Minecraft","api":{"tr":"Oyunun günlük dosyası (latest.log)","en":"The game's log file (latest.log)"},"enabled":true,"active":false,
+        "setup":{"installed":true,"can_install":false,"path":null,"detail":""},"status":{"receiving":false,"last_data":null,"player":"Steve"}}],
+    theme: {"supported":true,"apps_dark":true,"system_dark":false,"transparency":true,"accent":[0,120,212],"accent_auto":false,"accent_on_taskbar":false,"accent_on_taskbar_available":false,"accent_on_titlebars":true,
+      "accent_palette":[[153,235,255],[76,194,255],[0,145,248],[0,120,212],[0,103,192],[0,62,146],[0,26,104],[0,16,70]],
+      "wallpaper":{"path":"C:\\Windows\\Web\\Wallpaper\\Windows\\img0.jpg","fit":"fill"},"fits":["fill","fit","stretch","tile","center","span"],"has_backup":true},
   };
 }
-async function api(method, path, body) {
-  if (MOCK) {
-    await new Promise(r => setTimeout(r, 120));
-    if (path === "/api/config" && method === "GET") return JSON.parse(JSON.stringify(MOCK.config));
-    if (path === "/api/config" && method === "PUT") { MOCK.config = JSON.parse(JSON.stringify(body)); return { ok: true }; }
-    if (path === "/api/status") return { label: "tema", keyboard: true, mouse: true, league_phase: "None", fps: 29.5 + Math.random() * .4, version: "1.0", oled: "Saat" };
-    if (path === "/api/preview") return { ok: true };
-    if (path === "/api/audio-devices") return { devices: ["Hoparlör (Realtek(R) Audio)", "Kulaklık (Arctis Nova 7)"] };
-    throw new Error("mock: bilinmeyen uç");
+async function mockApi(method, path, body) {
+  await new Promise(r => setTimeout(r, 120));
+  const clone = o => JSON.parse(JSON.stringify(o));
+  if (path === "/api/config" && method === "GET") return clone(MOCK.config);
+  if (path === "/api/config" && method === "PUT") { MOCK.config = clone(body); return { ok: true }; }
+  if (path === "/api/status") return { label: "tema", keyboard: true, mouse: true, league_phase: "None", fps: 29.5 + Math.random() * .4, version: "1.1", oled: "Saat" };
+  if (path === "/api/preview") return { ok: true };
+  if (path === "/api/audio-devices") return { devices: ["Hoparlör (Realtek(R) Audio)", "Kulaklık (Arctis Nova 7)"] };
+  if (path === "/api/devices") {
+    const dis = (MOCK.config.devices && MOCK.config.devices.disabled) || [];
+    const be = (MOCK.config.devices && MOCK.config.devices.backends) || {};
+    return { devices: MOCK.devices.map(d => ({ ...d, enabled: !dis.includes(d.id) })),
+      backends: MOCK.backends.map(b => ({ ...b, enabled: be[b.id] !== false })), detected: MOCK.detected };
   }
+  if (path === "/api/games") return { games: MOCK.games.map(g => ({ ...g, enabled: !!(MOCK.config.games[g.id] || {}).enabled, status: { ...g.status, last_data: g.status.last_data === 0 ? Date.now() / 1000 - 2 : g.status.last_data } })) };
+  let m = path.match(/^\/api\/games\/([^/]+)\/install$/);
+  if (m) { const g = MOCK.games.find(x => x.id === decodeURIComponent(m[1])); if (g) g.setup = { installed: true, can_install: false, detail: "" };
+    return { ok: true, detail: { tr: "Yapılandırma dosyası eklendi. Oyunu yeniden başlatın.", en: "Config file added. Restart the game." } }; }
+  if (path === "/api/windows-theme" && method === "GET") return clone(MOCK.theme);
+  if (path === "/api/windows-theme" && method === "PUT") { const b = { ...body }; if ("accent" in b) b.accent_auto = false; if ("system_dark" in b) b.accent_on_taskbar_available = !!b.system_dark; if (b.wallpaper) b.wallpaper = { ...MOCK.theme.wallpaper, ...b.wallpaper }; Object.assign(MOCK.theme, b); return { ok: true, state: clone(MOCK.theme) }; }
+  if (path === "/api/windows-theme/restore") { MOCK.theme = { ...MOCK.theme, apps_dark: false, system_dark: true, accent_on_taskbar_available: true, accent: [0, 120, 212], accent_auto: false }; return { ok: true, restored: true, state: clone(MOCK.theme) }; }
+  throw new Error("mock: unknown route " + path);
+}
+async function api(method, path, body) {
+  if (MOCK) return mockApi(method, path, body);
   const headers = {};
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (method !== "GET") headers["X-RGBSync"] = "1";
-  const res = await fetch(path, {
-    method,
-    headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-    cache: "no-store",
-  });
+  const res = await fetch(path, { method, headers, body: body !== undefined ? JSON.stringify(body) : undefined, cache: "no-store" });
   if (!res.ok) {
     // surface the server's own error text for writes ({"ok": false, "error": "..."})
     let j = null; try { j = await res.json(); } catch {}
@@ -606,6 +811,7 @@ async function api(method, path, body) {
   }
   return res.json();
 }
+const tryGet = path => api("GET", path).catch(() => null);
 
 /* ================= Helpers ================= */
 function h(tag, attrs, ...kids) {
@@ -626,8 +832,10 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const toHex = a => "#" + (Array.isArray(a) ? a : [0,0,0]).slice(0, 3).map(n => clamp(Math.round(+n || 0), 0, 255).toString(16).padStart(2, "0")).join("");
 const fromHex = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16));
 const isRGB = v => Array.isArray(v) && v.length >= 3 && v.every(n => typeof n === "number");
-const nf = (v, d) => v.toLocaleString("tr-TR", { minimumFractionDigits: d, maximumFractionDigits: d });
-const pct = v => "%" + Math.round(v * 100);
+const nf = (v, d) => v.toLocaleString(locale(), { minimumFractionDigits: d, maximumFractionDigits: d });
+const pctN = (n, d = 0) => (LANG === "tr" ? "%" + nf(n, d) : nf(n, d) + "%");
+const pct = v => pctN(Math.round(v * 100));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let uid = 0;
 const nid = p => "f" + (++uid) + "-" + p.replace(/[^a-z0-9]/gi, "_");
@@ -655,9 +863,12 @@ const ICONS = {
   genel: I('<rect x="2.75" y="2.75" width="6" height="6" rx="1.6"/><rect x="11.25" y="2.75" width="6" height="6" rx="1.6"/><rect x="2.75" y="11.25" width="6" height="6" rx="1.6"/><rect x="11.25" y="11.25" width="6" height="6" rx="1.6"/>'),
   ekran: I('<rect x="2.5" y="3.5" width="15" height="10" rx="2"/><path d="M7 16.5h6M10 13.5v3"/><path d="M5.5 10.5l2.5-2.5 2 2 3-3" opacity=".7"/>'),
   muzik: I('<path d="M8 14.5V4.75l8-2v9.75"/><circle cx="5.75" cy="14.5" r="2.25"/><circle cx="13.75" cy="12.5" r="2.25"/>'),
+  cihazlar: I('<rect x="1.75" y="5.5" width="16.5" height="9" rx="1.8"/><path d="M4.75 8.5h.01M7.25 8.5h.01M9.75 8.5h.01M12.25 8.5h.01M14.75 8.5h.01M4.75 11.5h.01M14.75 11.5h.01" stroke-width="2"/><path d="M7.5 11.5h5"/>'),
   oled: I('<rect x="2.5" y="5.5" width="15" height="9" rx="1.8"/><path d="M5.5 9h4M5.5 11.5h7"/>'),
   fare: I('<rect x="5" y="2.5" width="10" height="15" rx="5"/><path d="M10 2.5v4.5"/><path d="M10 9.5v1" stroke-width="2.2"/>'),
+  oyunlar: I('<path d="M6 6.5h8a3.5 3.5 0 0 1 3.4 4.3l-.7 3a2 2 0 0 1-3.5.8L12 13H8l-1.2 1.6a2 2 0 0 1-3.5-.8l-.7-3A3.5 3.5 0 0 1 6 6.5z"/><path d="M6.5 9v2.5M5.25 10.25h2.5"/><path d="M13 9.5h.01M14.5 11h.01" stroke-width="2"/>'),
   league: I('<path d="M10 2.5l6 2.5v4.6c0 3.5-2.5 6.3-6 7.9-3.5-1.6-6-4.4-6-7.9V5z"/><path d="M7.5 9.8l1.8 1.8 3.3-3.6"/>'),
+  windows: I('<rect x="2.75" y="3.25" width="14.5" height="11.5" rx="2"/><path d="M2.75 6.75h14.5"/><path d="M6.5 17.25h7"/><circle cx="12.75" cy="10.75" r="1.75" fill="currentColor" stroke="none"/>'),
   hakkinda: I('<circle cx="10" cy="10" r="7.5"/><path d="M10 9v4.5M10 6.5h.01"/>'),
 };
 const IC = {
@@ -670,23 +881,34 @@ const IC = {
   game: I('<path d="M6 7h8a3.5 3.5 0 0 1 3.4 4.3l-.6 2.6a2 2 0 0 1-3.5.8L12 13H8l-1.3 1.7a2 2 0 0 1-3.5-.8l-.6-2.6A3.5 3.5 0 0 1 6 7z"/><path d="M6.5 9.5v2M5.5 10.5h2"/>'),
   screen: I('<rect x="3" y="5" width="14" height="9" rx="1.5"/><path d="M6 8h5"/>'),
   sleep: I('<path d="M15.5 12.5A6.5 6.5 0 0 1 7.5 4.5a6.5 6.5 0 1 0 8 8z"/>'),
+  refresh: I('<path d="M16 10a6 6 0 1 1-1.8-4.3"/><path d="M16.25 3.5v3.25H13"/>'),
+  arrow: I('<path d="M7.5 5l5 5-5 5"/>'),
+  ext: I('<path d="M11.5 3.5h5v5"/><path d="M16.5 3.5l-7 7"/><path d="M14.5 11.5v4a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h4"/>'),
+  undo: I('<path d="M4.5 8h8a4 4 0 0 1 0 8H8"/><path d="M7.5 5l-3 3 3 3"/>'),
+  palette: I('<path d="M10 2.5a7.5 7.5 0 0 0 0 15c1.1 0 1.6-.9 1.2-1.8-.5-1 .2-2.2 1.3-2.2h1.6a3.4 3.4 0 0 0 3.4-3.4c0-4.3-3.4-7.6-7.5-7.6z"/><circle cx="6.5" cy="9" r="1" fill="currentColor"/><circle cx="9.5" cy="6" r="1" fill="currentColor"/><circle cx="13.25" cy="7.5" r="1" fill="currentColor"/>'),
+  github: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .2a8 8 0 0 0-2.53 15.6c.4.07.55-.17.55-.38v-1.35c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.71 1.23 1.88.87 2.34.67.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.14.46.55.38A8 8 0 0 0 8 .2z"/></svg>',
 };
 
 /* ================= Save, toasts, preview ================= */
 const savingEl = $("#saving"), toastsEl = $("#toasts");
 let saveTimer = null, saving = false, pending = false, okToast = null;
 function toast(kind, msg, ms) {
-  const t = h("div", { class: "toast " + kind, role: kind === "err" ? "alert" : null, html: (kind === "ok" ? IC.check : IC.err) + "<span></span>" });
-  t.lastChild.textContent = msg;
-  toastsEl.append(t);
-  const kill = () => { t.classList.add("out"); setTimeout(() => t.remove(), 170); };
-  t._timer = setTimeout(kill, ms);
-  t._kill = kill;
+  const tt = h("div", { class: "toast " + kind, role: kind === "err" ? "alert" : null, html: (kind === "ok" ? IC.check : IC.err) + "<span></span>" });
+  tt.lastChild.textContent = msg;
+  toastsEl.append(tt);
+  const kill = () => { tt.classList.add("out"); setTimeout(() => tt.remove(), 170); };
+  tt._timer = setTimeout(kill, ms);
+  tt._kill = kill;
   while (toastsEl.children.length > 3) toastsEl.firstChild.remove();
-  return t;
+  return tt;
+}
+function okOnce(msg) {
+  // reuse one success toast instead of stacking many
+  if (okToast && okToast.isConnected) { okToast.lastChild.textContent = msg; clearTimeout(okToast._timer); okToast._timer = setTimeout(okToast._kill, 1800); }
+  else okToast = toast("ok", msg, 1800);
 }
 function showSaving(on) {
-  savingEl.innerHTML = on ? IC.spin + "<span>Kaydediliyor…</span>" : savingEl.innerHTML;
+  if (on) savingEl.innerHTML = IC.spin + "<span>" + esc(t("Kaydediliyor…")) + "</span>";
   savingEl.classList.toggle("show", on);
 }
 function scheduleSave() {
@@ -699,13 +921,10 @@ async function doSave() {
   saving = true;
   try {
     const r = await api("PUT", "/api/config", cfg);
-    if (r && r.ok) {
-      // reuse one "Kaydedildi" toast instead of stacking many
-      if (okToast && okToast.isConnected) { clearTimeout(okToast._timer); okToast._timer = setTimeout(okToast._kill, 1800); }
-      else okToast = toast("ok", "Kaydedildi", 1800);
-    } else toast("err", "Kaydedilemedi" + (r && r.error ? ": " + r.error : ""), 5000);
+    if (r && r.ok) okOnce(t("Kaydedildi"));
+    else toast("err", t("Kaydedilemedi") + (r && r.error ? ": " + r.error : ""), 5000);
   } catch (e) {
-    toast("err", "Kaydedilemedi: bağlantı yok", 5000);
+    toast("err", t("Kaydedilemedi: bağlantı yok"), 5000);
   } finally {
     saving = false;
     if (pending) { pending = false; doSave(); } else showSaving(false);
@@ -726,12 +945,15 @@ function row(label, hint, ctrl, opts = {}) {
       hint ? h("span", { class: "row-hint", id: id ? id + "-hint" : null }, hint) : null),
     h("div", { class: "row-ctrl" }, ctrl));
 }
+function switchEl(checked, onChange, id, describedBy) {
+  const inp = h("input", { type: "checkbox", class: "switch", role: "switch", id, "aria-describedby": describedBy });
+  inp.checked = !!checked;
+  inp.addEventListener("change", () => onChange(inp.checked));
+  return inp;
+}
 function toggleRow(path, label, hint, def = true, opts = {}) {
   const id = nid(path);
-  const inp = h("input", { type: "checkbox", class: "switch", role: "switch", id, "aria-describedby": hint ? id + "-hint" : null });
-  inp.checked = !!get(path, def);
-  inp.addEventListener("change", () => set(path, inp.checked));
-  return row(label, hint, inp, { id, ...opts });
+  return row(label, hint, switchEl(get(path, def), v => set(path, v), id, hint ? id + "-hint" : null), { id, ...opts });
 }
 function sliderRow(path, label, hint, { min, max, step, def, fmt, scale = 1, dep = true }) {
   const id = nid(path);
@@ -760,16 +982,19 @@ function numberRow(path, label, hint, { min, max, step, def, unit, dep = true, i
   });
   return row(label, hint, [inp, unit ? h("span", { class: "unit" }, unit) : null], { id, dep });
 }
-function segmented(name, path, options, def, labelledby) {
-  const cur = get(path, def);
-  const wrap = h("div", { class: "seg", role: "radiogroup", "aria-labelledby": labelledby });
+/* segmented control not bound to config (used by the Windows page and language switch) */
+function segLocal(name, options, cur, onChange, labelledby, ariaLabel) {
+  const wrap = h("div", { class: "seg", role: "radiogroup", "aria-labelledby": labelledby, "aria-label": ariaLabel });
   for (const o of options) {
     const inp = h("input", { type: "radio", name, value: o.value });
     inp.checked = cur === o.value;
-    inp.addEventListener("change", () => inp.checked && set(path, o.value));
+    inp.addEventListener("change", () => inp.checked && onChange(o.value));
     wrap.append(h("label", null, inp, h("span", null, o.label)));
   }
   return wrap;
+}
+function segmented(name, path, options, def, labelledby) {
+  return segLocal(name, options, get(path, def), v => set(path, v), labelledby);
 }
 function swatch(path, label, def = [255, 255, 255], onPick) {
   const id = nid(path);
@@ -781,13 +1006,13 @@ function swatch(path, label, def = [255, 255, 255], onPick) {
   });
   return { el: h("span", { class: "swatch" }, inp), id, inp };
 }
-/* a titled group: heading above a card (System Settings style) */
+/* a titled group: small muted heading, then plain rows */
 function card(title, desc, ...rows) {
   return h("div", { class: "group" },
     title ? h("div", { class: "group-head" }, h("div", null, h("h2", null, title), desc ? h("p", null, desc) : null)) : null,
     h("div", { class: "card" }, rows));
 }
-/* option-card picker (radio) with a small illustration */
+/* option picker (radio) with a small illustration */
 function choice(name, path, options, def, labelledby, three) {
   const wrap = h("div", { class: "choice" + (three ? " three" : ""), role: "radiogroup", "aria-labelledby": labelledby });
   const cur = get(path, def);
@@ -807,6 +1032,19 @@ function noteRow(text, icon = IC.info) {
 function callout(text, icon = IC.info) {
   return h("div", { class: "callout", role: "note" }, h("span", { html: icon }), h("span", null, text));
 }
+function emptyState(icon, title, text, ...actions) {
+  return h("div", { class: "empty soft", role: "status" },
+    h("div", { class: "empty-ico", html: icon }),
+    h("h3", null, title),
+    text ? h("p", null, text) : null,
+    actions.length ? h("div", { class: "empty-actions" }, actions) : null);
+}
+function btn(label, onClick, { icon, cls = "", title } = {}) {
+  return h("button", { type: "button", class: "btn " + cls, title, onclick: onClick, html: (icon || "") + "<span>" + esc(label) + "</span>" });
+}
+function stateEl(kind, text) { // kind: on | off | wait | idle
+  return h("span", { class: "state" }, h("span", { class: "dot " + kind }), h("span", null, text));
+}
 
 /* small illustrations for mode pickers (viewBox 160x56) */
 const ART = (() => {
@@ -825,97 +1063,220 @@ const ART = (() => {
   };
 })();
 
+/* ================= Device drawings =================
+   Generated from the device's real type and layout: a 60% board has no F-row, TKL has no numpad,
+   full-size has a numpad; mice show their zone count; OLED keyboards get a little screen. */
+function kbLayout(form, oled) {
+  const keys = [];
+  const rowAt = (x0, y, spec) => { let x = x0; for (const s of spec) { if (s < 0) { x -= s; continue; } keys.push([x, y, s, 1]); x += s; } };
+  const ones = n => Array(n).fill(1);
+  const R = [[...ones(13), 2], [1.5, ...ones(12), 1.5], [1.75, ...ones(11), 2.25], [2.25, ...ones(10), 2.75], [1.25, 1.25, 1.25, 6.25, 1.25, 1.25, 1.25, 1.25]];
+  const FN = [1, -1, ...ones(4), -.5, ...ones(4), -.5, ...ones(4)];
+  const f = String(form || "tkl").toLowerCase().replace("%", "");
+  let W, H, screen = null;
+  if (f === "60" || f === "65" || f === "75") {
+    const wide = f !== "60";
+    let top = oled ? 1.1 : 0;
+    W = wide ? 16 : 15;
+    if (oled) screen = [W - 4.5, 0, 4.5, .8];
+    if (f === "75") { rowAt(0, top, [1, -.25, ...ones(4), -.25, ...ones(4), -.25, ...ones(4), -.25, 1, 1]); top += 1.25; }
+    if (!wide) R.forEach((r, i) => rowAt(0, top + i, r));
+    else {
+      rowAt(0, top, [...R[0], 1]); rowAt(0, top + 1, [...R[1], 1]); rowAt(0, top + 2, [...R[2], 1]);
+      rowAt(0, top + 3, [2.25, ...ones(10), 1.75, 1, 1]); rowAt(0, top + 4, [1.25, 1.25, 1.25, 6.25, 1, 1, 1, 1, 1, 1]);
+    }
+    H = top + 5;
+  } else {
+    const full = ["full", "100", "96", "fullsize", "full-size"].includes(f);
+    rowAt(0, 0, FN);
+    if (oled && !full) screen = [15.25, 0, 3, 1]; else rowAt(15.25, 0, ones(3));
+    R.forEach((r, i) => rowAt(0, 1.25 + i, r));
+    rowAt(15.25, 1.25, ones(3)); rowAt(15.25, 2.25, ones(3)); rowAt(16.25, 4.25, [1]); rowAt(15.25, 5.25, ones(3));
+    W = 18.25; H = 6.25;
+    if (full) {
+      const nx = 18.5;
+      if (oled) screen = [nx, 0, 4, 1];
+      rowAt(nx, 1.25, ones(4)); rowAt(nx, 2.25, ones(3)); keys.push([nx + 3, 2.25, 1, 2]);
+      rowAt(nx, 3.25, ones(3)); rowAt(nx, 4.25, ones(3)); keys.push([nx + 3, 4.25, 1, 2]); rowAt(nx, 5.25, [2, 1]);
+      W = 22.5;
+    }
+  }
+  return { keys, W, H, screen };
+}
+function kbSVG(d, opts = {}) {
+  const lay = d.layout || {};
+  const u = 12, g = 2.2, pad = 8;
+  const L = kbLayout(lay.form, !!d.oled);
+  const vw = L.W * u + pad * 2, vh = L.H * u + pad * 2;
+  const zones = !lay.per_key && lay.zones ? Math.max(1, +lay.zones) : 0;
+  let s = `<svg class="kb-svg" viewBox="0 0 ${vw} ${vh}" role="img" aria-label="${esc(d.name || t("Klavye"))}">`;
+  if (opts.glow) s += `<rect class="kb-glow" x="${pad + 14}" y="${pad + 10}" width="${vw - pad * 2 - 28}" height="${vh - pad * 2 - 20}" rx="18"/>`;
+  s += `<rect class="dev-body" x=".5" y=".5" width="${vw - 1}" height="${vh - 1}" rx="10"/>`;
+  for (const [x, y, w, hh] of L.keys) {
+    // zone keyboards: alternate the brightness per zone band so the zones are visible
+    const op = zones > 1 ? (Math.floor(x / L.W * zones) % 2 ? ' fill-opacity=".7"' : "") : "";
+    s += `<rect class="key" style="--c:${Math.round(x)}"${op} x="${(pad + x * u + g / 2).toFixed(1)}" y="${(pad + y * u + g / 2).toFixed(1)}" width="${(w * u - g).toFixed(1)}" height="${(hh * u - g).toFixed(1)}" rx="2.2"/>`;
+  }
+  if (L.screen) {
+    const [x, y, w, hh] = L.screen, sx = pad + x * u + 1, sy = pad + y * u + 1, sw = w * u - 2, sh = hh * u - 2;
+    s += `<rect class="oled-win" x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="1.6"/>` +
+      `<rect class="oled-txt" x="${sx + 3}" y="${sy + sh / 2 - 1.2}" width="${sw * .45}" height="2.4" rx="1"/>` +
+      `<rect class="oled-txt" x="${sx + sw * .55}" y="${sy + sh / 2 - 1.2}" width="${sw * .3}" height="2.4" rx="1" opacity=".55"/>`;
+  }
+  return s + "</svg>";
+}
+function mouseSVG(d, opts = {}) {
+  const lay = d.layout || {};
+  const n = clamp(Math.round(+lay.zones || (Array.isArray(lay.leds) ? lay.leds.length : 2) || 2), 1, 6);
+  const Z = {
+    wheel: '<rect class="mz" x="25.5" y="9" width="5" height="15" rx="2.5"/>',
+    top: '<rect class="mz" x="6" y="18" width="4" height="12" rx="2"/><rect class="mz" x="46" y="18" width="4" height="12" rx="2"/>',
+    mid: '<rect class="mz" x="3" y="46" width="4" height="15" rx="2"/><rect class="mz" x="49" y="46" width="4" height="15" rx="2"/>',
+    logo: '<circle class="mz" cx="28" cy="71" r="6"/>',
+    base: '<rect class="mz" x="15" y="88" width="26" height="3" rx="1.5"/>',
+  };
+  const sets = { 1: ["logo"], 2: ["wheel", "logo"], 3: ["top", "mid", "logo"], 4: ["wheel", "top", "mid", "logo"] };
+  const use = sets[n] || ["wheel", "top", "mid", "logo", "base"];
+  let s = `<svg class="ms-svg" viewBox="0 0 56 96" role="img" aria-label="${esc(d.name || t("Fare"))}">`;
+  if (opts.glow) s += '<rect class="kb-glow" x="8" y="14" width="40" height="70" rx="20"/>';
+  s += '<rect class="dev-body" x="1.5" y="1.5" width="53" height="93" rx="26.5"/>' +
+    '<path d="M28 1.5v33M1.5 34.5h53" stroke="var(--line-2)" fill="none"/>';
+  if (!use.includes("wheel")) s += '<rect x="25.5" y="9" width="5" height="15" rx="2.5" fill="none" stroke="var(--line-3)"/>';
+  return s + use.map(k => Z[k]).join("") + "</svg>";
+}
+function otherSVG(d) {
+  const lay = d.layout || {};
+  const n = clamp(Math.round(+lay.zones || (Array.isArray(lay.leds) ? lay.leds.length : 0) || 0), 0, 24);
+  const label = ` role="img" aria-label="${esc(d.name || "")}"`;
+  switch (d.type) {
+    case "headset":
+      return `<svg viewBox="0 0 80 80"${label}><path d="M14 46V38a26 26 0 0 1 52 0v8" fill="none" stroke="var(--line-3)" stroke-width="4" stroke-linecap="round"/>` +
+        '<rect class="dev-body" x="6" y="40" width="18" height="32" rx="8"/><rect class="dev-body" x="56" y="40" width="18" height="32" rx="8"/>' +
+        '<rect class="mz" x="11" y="49" width="8" height="15" rx="4"/><rect class="mz" x="61" y="49" width="8" height="15" rx="4"/></svg>';
+    case "mousepad":
+      return `<svg viewBox="0 0 140 64"${label}><rect class="dev-body" x="1" y="1" width="138" height="62" rx="8"/>` +
+        '<rect class="mz-s" x="4.5" y="4.5" width="131" height="55" rx="5.5"/><rect x="112" y="8" width="20" height="5" rx="2.5" fill="var(--line-2)"/></svg>';
+    case "speaker":
+      return `<svg viewBox="0 0 96 70"${label}><rect class="dev-body" x="2" y="4" width="36" height="62" rx="6"/><rect class="dev-body" x="58" y="4" width="36" height="62" rx="6"/>` +
+        '<circle class="mz-s" cx="20" cy="44" r="10"/><circle class="mz-s" cx="76" cy="44" r="10"/><circle cx="20" cy="18" r="5" fill="var(--line-2)"/><circle cx="76" cy="18" r="5" fill="var(--line-2)"/></svg>';
+    case "light": {
+      const k = n || 8; let dots = "";
+      for (let i = 0; i < k; i++) dots += `<circle class="mz" cx="${(10 + i * (120 / Math.max(1, k - 1))).toFixed(1)}" cy="16" r="${k > 16 ? 2.4 : 3.4}"/>`;
+      return `<svg viewBox="0 0 140 32"${label}><rect class="dev-body" x="1" y="7" width="138" height="18" rx="9"/>${dots}</svg>`;
+    }
+    default: {
+      let dots = "";
+      if (Array.isArray(lay.leds) && lay.leds.length) {
+        const xs = lay.leds.map(p => +p.x || 0), ys = lay.leds.map(p => +p.y || 0);
+        const x0 = Math.min(...xs), x1 = Math.max(...xs) || 1, y0 = Math.min(...ys), y1 = Math.max(...ys) || 1;
+        dots = lay.leds.slice(0, 200).map(p => `<circle class="mz" cx="${(10 + ((+p.x || 0) - x0) / ((x1 - x0) || 1) * 80).toFixed(1)}" cy="${(10 + ((+p.y || 0) - y0) / ((y1 - y0) || 1) * 40).toFixed(1)}" r="2.6"/>`).join("");
+      } else dots = '<circle class="mz" cx="50" cy="30" r="7"/>';
+      return `<svg viewBox="0 0 100 60"${label}><rect class="dev-body" x="1" y="1" width="98" height="58" rx="9"/>${dots}</svg>`;
+    }
+  }
+}
+function devSVG(d, opts) {
+  if (d.type === "keyboard") return kbSVG(d, opts);
+  if (d.type === "mouse") return mouseSVG(d, opts);
+  return otherSVG(d);
+}
+const GENERIC_KB = { type: "keyboard", layout: { form: "tkl", per_key: true }, oled: false };
+const GENERIC_MS = { type: "mouse", layout: { zones: 3 } };
+/* the user's own keyboard + mouse for the Genel hero (generic drawing when unknown) */
+function heroDevices() {
+  const D = DATA.devices;
+  const det = D && Array.isArray(D.detected) ? D.detected : [];
+  const list = D && Array.isArray(D.devices) ? D.devices : [];
+  const pick = type => {
+    // plugged-in hardware first (real model name and layout), then whatever a backend drives
+    const a = det.filter(d => d.type === type && d.status === "active");
+    if (a.length) { const d = a[0]; const v = list.find(x => (d.driven_by || []).includes(x.id)); return { ...(v || {}), ...d, layout: d.layout && Object.keys(d.layout).length ? d.layout : v && v.layout }; }
+    const c = list.filter(d => d.type === type);
+    return c.find(d => d.connected !== false && d.enabled !== false) || c.find(d => d.enabled !== false) || c[0] || null;
+  };
+  let kb = pick("keyboard"), ms = pick("mouse");
+  if (!kb && !ms) { kb = GENERIC_KB; ms = GENERIC_MS; }
+  return { kb, ms };
+}
+function heroArt() {
+  const { kb, ms } = heroDevices();
+  return (kb ? kbSVG(kb, { glow: true }) : "") + (ms ? mouseSVG(ms, { glow: true }) : "");
+}
+
+/* ================= Data from optional routes =================
+   null = route missing / unreachable (older app or the service is not running) */
+const DATA = { devices: null, games: null, theme: null };
+const okDevices = r => (r && typeof r === "object" && Array.isArray(r.devices) ? r : null);
+const okGames = r => (r && typeof r === "object" && Array.isArray(r.games) ? r : null);
+const okTheme = r => (r && typeof r === "object" && !Array.isArray(r) && ("supported" in r || "apps_dark" in r || "accent" in r || "system_dark" in r) ? r : null);
+
 /* ================= Pages ================= */
-const PAGES = [
-  { id: "genel", title: "Genel", desc: "Canlı durum ve temel ışık ayarları.", build: buildGenel, group: "Işık" },
-  { id: "ekran", title: "Ekran senkronu", desc: "Klavye ve fare ekrandaki renkleri takip etsin.", build: buildEkran, group: "Işık" },
-  { id: "muzik", title: "Müzik", desc: "Işıklar çalan müziğe göre hareket etsin.", build: buildMuzik, group: "Işık" },
-  { id: "oled", title: "OLED ekran", desc: "Apex 7 klavyenin küçük ekranında ne görüneceği.", build: buildOled, group: "Cihazlar" },
-  { id: "fare", title: "Fare", desc: "Fare üzerindeki ışık bölgelerini eşleştirin.", build: buildFare, group: "Cihazlar" },
-  { id: "league", title: "League of Legends", desc: "Oyun içi ve istemci olaylarına göre ışık efektleri.", build: buildLeague, group: "Oyun" },
-  { id: "hakkinda", title: "Hakkında", desc: "Uygulama, dosyalar ve gizlilik.", build: buildAbout, group: "Uygulama" },
-];
+let PAGES = [];
+function definePages() {
+  PAGES = [
+    { id: "genel", title: t("Genel"), desc: t("Canlı durum ve temel ışık ayarları."), build: buildGenel, group: t("Işık") },
+    { id: "ekran", title: t("Ekran senkronu"), desc: t("Klavye ve fare ekrandaki renkleri takip etsin."), build: buildEkran, group: t("Işık") },
+    { id: "muzik", title: t("Müzik"), desc: t("Işıklar çalan müziğe göre hareket etsin."), build: buildMuzik, group: t("Işık") },
+    { id: "cihazlar", title: t("Cihazlar"), desc: t("Bulunan klavye, fare ve diğer RGB cihazları."), build: buildCihazlar, group: t("Cihazlar") },
+    { id: "oled", title: t("OLED ekran"), desc: t("Klavyedeki küçük ekranda ne görüneceği."), build: buildOled, group: t("Cihazlar") },
+    { id: "fare", title: t("Fare"), desc: t("Fare üzerindeki ışık bölgelerini eşleştirin."), build: buildFare, group: t("Cihazlar") },
+    { id: "oyunlar", title: t("Oyunlar"), desc: t("Işıkların tepki verdiği oyunlar."), build: buildOyunlar, group: t("Oyunlar") },
+    { id: "league", title: "League of Legends", desc: t("Oyun içi ve istemci olaylarına göre ışık efektleri."), build: buildLeague, group: t("Oyunlar") },
+    { id: "windows", title: t("Windows görünümü"), desc: t("Koyu veya açık tema, vurgu rengi ve saydamlık."), build: buildWindows, group: t("Sistem") },
+    { id: "hakkinda", title: t("Hakkında"), desc: t("Sürüm, lisans, gizlilik ve dil."), build: buildAbout, group: t("Uygulama") },
+  ];
+}
 
 /* ---------- Genel ---------- */
-const statusEls = {};
-function deviceArt() {
-  // keyboard (tenkeyless-ish) + mouse; keys coloured via --kb
-  let keys = "", col = 0;
-  const rows = [[14, 1], [14, 1], [13, 1.25], [12, 1.5]];
-  rows.forEach(([n, wide], r) => {
-    let x = 14;
-    for (let i = 0; i < n; i++) {
-      const w = (i === n - 1 ? 15 * wide : 13.2);
-      keys += `<rect class="key" style="--c:${i}" x="${x.toFixed(1)}" y="${24 + r * 16}" width="${w.toFixed(1)}" height="12.5" rx="2.4"/>`;
-      x += w + 2.6;
-    }
-  });
-  keys += `<rect class="key" style="--c:4" x="62" y="${24 + 4 * 16}" width="96" height="12.5" rx="2.4"/>`;
-  for (const [x, c] of [[14, 0], [32, 1], [164, 9], [182, 10], [200, 11]]) keys += `<rect class="key" style="--c:${c}" x="${x}" y="${24 + 4 * 16}" width="15" height="12.5" rx="2.4"/>`;
-  return `<svg viewBox="0 0 320 132" role="img" aria-label="Klavye ve fare ışık önizlemesi">
-    <rect class="kb-glow" x="18" y="30" width="200" height="80" rx="20"/>
-    <rect class="kb-glow" x="262" y="40" width="40" height="70" rx="20"/>
-    <rect class="dev-body" x="4" y="14" width="232" height="104" rx="12"/>
-    <rect x="186" y="18" width="44" height="4" rx="2" fill="rgba(255,255,255,.06)"/>
-    ${keys}
-    <g transform="translate(256 22)">
-      <rect class="dev-body" x="0" y="0" width="52" height="92" rx="26"/>
-      <path d="M26 0v34M0 34h52" stroke="var(--line-2)" fill="none"/>
-      <rect class="mz" x="5" y="18" width="4" height="12" rx="2"/><rect class="mz" x="43" y="18" width="4" height="12" rx="2"/>
-      <rect class="mz" x="2.5" y="46" width="4" height="14" rx="2"/><rect class="mz" x="45.5" y="46" width="4" height="14" rx="2"/>
-      <circle class="mz" cx="26" cy="70" r="6"/>
-      <rect x="23.5" y="8" width="5" height="14" rx="2.5" fill="none" stroke="var(--line-3)"/>
-    </g>
-  </svg>`;
+let statusEls = {};
+function stat(key, valEl) {
+  return h("div", { class: "stat" }, h("div", { class: "stat-k" }, key), valEl);
 }
-function stat(key, icon, valEl) {
-  return h("div", { class: "stat" }, h("div", { class: "stat-k", html: icon + "<span>" + key + "</span>" }), valEl);
+function langRow() {
+  const id = "langLbl";
+  return row(t("Dil · Language"), t("Otomatik, Windows dilini kullanır."),
+    segLocal("lang-" + (++uid), [
+      { value: "auto", label: t("Otomatik") }, { value: "tr", label: "Türkçe" }, { value: "en", label: "English" }],
+      get("lang", "auto"), v => { set("lang", v); render(currentPage); }, id), { labelId: id });
 }
 function buildGenel() {
   statusEls.hero = h("div", { class: "hero offline", id: "statusCard" },
     h("div", { class: "hero-top" },
       h("div", { style: "min-width:0" },
-        h("div", { class: "eyebrow" }, h("span", { class: "live-dot" }), statusEls.eyebrow = h("span", null, "Canlı durum")),
+        h("div", { class: "eyebrow" }, h("span", { class: "live-dot" }), statusEls.eyebrow = h("span", null, t("Canlı durum"))),
         statusEls.label = h("div", { class: "hero-label", "aria-live": "polite" }, "…"),
         statusEls.sub = h("div", { class: "hero-sub" })),
-      statusEls.art = h("div", { class: "devices", html: deviceArt() })),
+      statusEls.art = h("div", { class: "devices", html: heroArt() })),
     h("div", { class: "stats" },
-      stat("Yenileme", "", statusEls.fps = h("div", { class: "stat-v" }, "–")),
-      stat("Klavye", "", statusEls.kb = h("div", { class: "stat-v" }, "–")),
-      stat("Fare", "", statusEls.ms = h("div", { class: "stat-v" }, "–")),
-      stat("OLED ekran", "", statusEls.oled = h("div", { class: "stat-v" }, "–"))));
+      stat(t("Yenileme"), statusEls.fps = h("div", { class: "stat-v" }, "–")),
+      stat(t("Klavye"), statusEls.kb = h("div", { class: "stat-v" }, "–")),
+      stat(t("Fare"), statusEls.ms = h("div", { class: "stat-v" }, "–")),
+      stat(t("OLED ekran"), statusEls.oled = h("div", { class: "stat-v" }, "–"))));
 
   // exit colour: "theme" or [r,g,b]
   const ec = get("exit_color", "theme");
   let lastCustom = isRGB(ec) ? ec : [128, 144, 255];
-  const sid = nid("exit_color");
-  const sinp = h("input", { type: "color", id: sid, "aria-label": "Özel çıkış rengi" });
+  const sinp = h("input", { type: "color", id: nid("exit_color"), "aria-label": t("Özel çıkış rengi") });
   sinp.value = toHex(lastCustom);
   sinp.addEventListener("input", () => { lastCustom = fromHex(sinp.value); set("exit_color", lastCustom); preview(lastCustom); });
   const sw = h("span", { class: "swatch" }, sinp);
-  const seg = h("div", { class: "seg", role: "radiogroup", "aria-labelledby": "exitLbl" });
-  const mk = (val, label) => {
-    const inp = h("input", { type: "radio", name: "exit", value: val });
-    inp.checked = (val === "theme") === (get("exit_color", "theme") === "theme");
-    inp.addEventListener("change", () => {
-      if (!inp.checked) return;
-      if (val === "theme") set("exit_color", "theme"); else { set("exit_color", lastCustom); preview(lastCustom); }
-      sw.classList.toggle("hidden", val === "theme");
-    });
-    return h("label", null, inp, h("span", null, label));
-  };
-  seg.append(mk("theme", "Tema rengi"), mk("custom", "Özel renk"));
+  const seg = segLocal("exit", [{ value: "theme", label: t("Tema rengi") }, { value: "custom", label: t("Özel renk") }],
+    get("exit_color", "theme") === "theme" ? "theme" : "custom", v => {
+      if (v === "theme") set("exit_color", "theme"); else { set("exit_color", lastCustom); preview(lastCustom); }
+      sw.classList.toggle("hidden", v === "theme");
+    }, "exitLbl");
   sw.classList.toggle("hidden", get("exit_color", "theme") === "theme");
 
   return [
     statusEls.hero,
-    card("Işık", null,
-      sliderRow("fps", "Yenileme hızı", "Işıkların saniyede kaç kez güncelleneceği. Yüksek değer daha akıcı, biraz daha fazla işlemci kullanır.",
+    card(t("Işık"), null,
+      sliderRow("fps", t("Yenileme hızı"), t("Işıkların saniyede kaç kez güncelleneceği. Yüksek değer daha akıcı, biraz daha fazla işlemci kullanır."),
         { min: 10, max: 60, step: 1, def: 30, fmt: v => v + " FPS", dep: false }),
-      sliderRow("brightness_out_of_game", "Parlaklık", "Oyun dışındayken genel ışık parlaklığı.",
+      sliderRow("brightness_out_of_game", t("Parlaklık"), t("Oyun dışındayken genel ışık parlaklığı."),
         { min: 0, max: 1, step: 0.01, def: 1, fmt: pct, dep: false }),
-      row("Çıkış rengi", "Uygulama kapanınca ışıklarda kalacak renk.", [sw, seg], { labelId: "exitLbl" })),
+      row(t("Çıkış rengi"), t("Uygulama kapanınca ışıklarda kalacak renk."), [sw, seg], { labelId: "exitLbl" })),
     buildBridgeCard(),
+    card(t("Uygulama"), null, langRow()),
   ];
 }
 
@@ -929,22 +1290,20 @@ function buildBridgeCard() {
     const names = devices.filter(d => typeof d === "string" && d && d !== "auto");
     if (cur !== "auto" && !names.includes(cur)) names.unshift(cur);
     sel.replaceChildren(
-      h("option", { value: "auto" }, "Otomatik (şu an ses çıkan cihaz)"),
+      h("option", { value: "auto" }, t("Otomatik (şu an ses çıkan cihaz)")),
       ...names.map(n => h("option", { value: n }, n)));
     sel.value = cur;
   };
   fill([]);
-  api("GET", "/api/audio-devices")
-    .then(r => fill(r && Array.isArray(r.devices) ? r.devices : []))
-    .catch(() => {});
+  api("GET", "/api/audio-devices").then(r => fill(r && Array.isArray(r.devices) ? r.devices : [])).catch(() => {});
   sel.addEventListener("change", () => set("bridge.target", sel.value));
-  const c = card("Ses tekerleği", null,
-    toggleRow("bridge.enabled", "Tekerlek tüm sesi kontrol etsin",
-      "SteelSeries Sonar açıkken klavyenin ses tekerleği sadece Game kanalını değiştirir. Bu açıkken tekerlek ve sessiz tuşu, sesin gerçekten çıktığı cihazı (hoparlör/kulaklık) kontrol eder; ses seviyesi OLED'de görünür.",
+  const c = card(t("Ses tekerleği"), null,
+    toggleRow("bridge.enabled", t("Tekerlek tüm sesi kontrol etsin"),
+      t("SteelSeries Sonar açıkken klavyenin ses tekerleği sadece Game kanalını değiştirir. Bu açıkken tekerlek ve sessiz tuşu, sesin gerçekten çıktığı cihazı (hoparlör/kulaklık) kontrol eder; ses seviyesi OLED'de görünür."),
       D.enabled),
-    row("Kontrol edilen cihaz", null, sel, { id: sid, dep: true }),
-    sliderRow("bridge.step", "Her tıkta", "Tekerleğin her tıkında ses seviyesinin ne kadar değişeceği.",
-      { min: 1, max: 10, step: 1, def: D.step, fmt: v => "%" + v }));
+    row(t("Kontrol edilen cihaz"), null, sel, { id: sid, dep: true }),
+    sliderRow("bridge.step", t("Her tıkta"), t("Tekerleğin her tıkında ses seviyesinin ne kadar değişeceği."),
+      { min: 1, max: 10, step: 1, def: D.step, fmt: v => pctN(v) }));
   c.dataset.dep = "bridge.enabled";
   return c;
 }
@@ -953,30 +1312,30 @@ function buildBridgeCard() {
 function buildEkran() {
   const modeId = "modeLbl", whenId = "whenLbl";
   const modes = choice("smode", "screen.mode", [
-    { v: "mirror", t: "Ayna", d: "Klavye ekranın küçük bir kopyası gibi davranır.", art: ART.mirror },
-    { v: "ambient", t: "Ambiyans", d: "Yumuşak geçişlerle ekranın genel rengi.", art: ART.ambient },
+    { v: "mirror", t: t("Ayna"), d: t("Klavye ekranın küçük bir kopyası gibi davranır."), art: ART.mirror },
+    { v: "ambient", t: t("Ambiyans"), d: t("Yumuşak geçişlerle ekranın genel rengi."), art: ART.ambient },
   ], "mirror", modeId);
   const c = card(null, null,
-    toggleRow("screen.enabled", "Ekran senkronu", "Açıkken ışıklar ekrandaki görüntüye göre renk alır.", true, { cls: "master" }),
+    toggleRow("screen.enabled", t("Ekran senkronu"), t("Açıkken ışıklar ekrandaki görüntüye göre renk alır."), true, { cls: "master" }),
     h("div", { class: "row stack dep" },
-      h("div", { class: "row-text" }, h("span", { class: "row-label", id: modeId }, "Mod")),
+      h("div", { class: "row-text" }, h("span", { class: "row-label", id: modeId }, t("Mod"))),
       h("div", { class: "row-ctrl" }, modes)),
-    row("Ne zaman", "Tam ekran oyun ve videolarda veya her durumda.",
-      segmented("swhen", "screen.when", [{ value: "fullscreen", label: "Sadece tam ekranda" }, { value: "always", label: "Her zaman" }], "fullscreen", whenId),
+    row(t("Ne zaman"), t("Tam ekran oyun ve videolarda veya her durumda."),
+      segmented("swhen", "screen.when", [{ value: "fullscreen", label: t("Sadece tam ekranda") }, { value: "always", label: t("Her zaman") }], "fullscreen", whenId),
       { labelId: whenId, dep: true }));
   c.dataset.dep = "screen.enabled";
   return [
     c,
-    depCard("screen.enabled", card("Görüntü", "Renklerin klavyeye nasıl aktarılacağı.",
-      sliderRow("screen.saturation", "Doygunluk", "Renkleri daha canlı ya da daha sade yapar.",
+    depCard("screen.enabled", card(t("Görüntü"), t("Renklerin klavyeye nasıl aktarılacağı."),
+      sliderRow("screen.saturation", t("Doygunluk"), t("Renkleri daha canlı ya da daha sade yapar."),
         { min: 0.5, max: 2.5, step: 0.05, def: 1.5, fmt: v => nf(v, 2) + "×" }),
-      sliderRow("screen.gamma", "Gama", "Düşük değer koyu tonları açar, yüksek değer kontrastı artırır.",
+      sliderRow("screen.gamma", t("Gama"), t("Düşük değer koyu tonları açar, yüksek değer kontrastı artırır."),
         { min: 0.5, max: 1.5, step: 0.01, def: 0.85, fmt: v => nf(v, 2) }),
-      sliderRow("screen.brightness", "Parlaklık", "Ekran senkronu sırasındaki ışık parlaklığı.",
+      sliderRow("screen.brightness", t("Parlaklık"), t("Ekran senkronu sırasındaki ışık parlaklığı."),
         { min: 0, max: 1, step: 0.01, def: 1, fmt: pct }),
-      sliderRow("screen.smoothing", "Akıcılık / Yumuşatma", "Düşük değer daha yumuşak geçiş, yüksek değer daha hızlı tepki verir.",
+      sliderRow("screen.smoothing", t("Akıcılık / Yumuşatma"), t("Düşük değer daha yumuşak geçiş, yüksek değer daha hızlı tepki verir."),
         { min: 0.05, max: 1, step: 0.01, def: 0.35, fmt: v => nf(v, 2) }),
-      sliderRow("screen.fps", "Ekran örnekleme hızı", "Ekranın saniyede kaç kez okunacağı.",
+      sliderRow("screen.fps", t("Ekran örnekleme hızı"), t("Ekranın saniyede kaç kez okunacağı."),
         { min: 5, max: 60, step: 1, def: 20, fmt: v => v + " FPS" }))),
   ];
 }
@@ -988,15 +1347,15 @@ function buildMuzik() {
   const D = MUSIC_DEFAULTS;
   const modeId = "mmodeLbl";
   const modes = choice("mmode", "music.mode", [
-    { v: "spectrum", t: "Ekolayzır", d: "Her sütun bir frekans; bas solda, tiz sağda.", art: ART.spectrum },
-    { v: "pulse", t: "Nabız", d: "Tüm klavye sesle birlikte parlar.", art: ART.pulse },
-    { v: "ripple", t: "Dalga", d: "Her vuruşta ortadan halka yayılır.", art: ART.ripple },
+    { v: "spectrum", t: t("Ekolayzır"), d: t("Her sütun bir frekans; bas solda, tiz sağda."), art: ART.spectrum },
+    { v: "pulse", t: t("Nabız"), d: t("Tüm klavye sesle birlikte parlar."), art: ART.pulse },
+    { v: "ripple", t: t("Dalga"), d: t("Her vuruşta ortadan halka yayılır."), art: ART.ripple },
   ], D.mode, modeId, true);
 
-  const sw = swatch("music.color", "Müzik rengi", D.color);
+  const sw = swatch("music.color", t("Müzik rengi"), D.color);
   const srcId = "msrcLbl";
   const seg = segmented("msrc", "music.color_source",
-    [{ value: "theme", label: "Tema rengi" }, { value: "rainbow", label: "Gökkuşağı" }, { value: "custom", label: "Özel renk" }], D.color_source, srcId);
+    [{ value: "theme", label: t("Tema rengi") }, { value: "rainbow", label: t("Gökkuşağı") }, { value: "custom", label: t("Özel renk") }], D.color_source, srcId);
   const paintSw = () => sw.el.classList.toggle("hidden", get("music.color_source", D.color_source) !== "custom");
   seg.addEventListener("change", () => {
     paintSw();
@@ -1005,37 +1364,202 @@ function buildMuzik() {
   paintSw();
 
   const c = card(null, null,
-    toggleRow("music.enabled", "Müziğe tepki", "Bilgisayardan ses çalarken ışıklar müziğe göre hareket eder. Ses kesilince tema rengine döner.", D.enabled, { cls: "master" }),
+    toggleRow("music.enabled", t("Müziğe tepki"), t("Bilgisayardan ses çalarken ışıklar müziğe göre hareket eder. Ses kesilince tema rengine döner."), D.enabled, { cls: "master" }),
     h("div", { class: "row stack dep" },
-      h("div", { class: "row-text" }, h("span", { class: "row-label", id: modeId }, "Mod")),
+      h("div", { class: "row-text" }, h("span", { class: "row-label", id: modeId }, t("Mod"))),
       h("div", { class: "row-ctrl" }, modes)),
-    row("Renk", "Efektlerin hangi renkte gösterileceği.", [sw.el, seg], { labelId: srcId, dep: true }));
+    row(t("Renk"), t("Efektlerin hangi renkte gösterileceği."), [sw.el, seg], { labelId: srcId, dep: true }));
   c.dataset.dep = "music.enabled";
 
   return [
-    callout("Öncelik sırası: League of Legends → Ekran senkronu (tam ekran) → Müzik → Tema rengi."),
+    callout(t("Öncelik sırası: oyunlar → Ekran senkronu (tam ekran) → Müzik → Tema rengi.")),
     c,
-    depCard("music.enabled", card("Ses", "Işıkların sese ne kadar ve nasıl tepki vereceği.",
-      sliderRow("music.sensitivity", "Hassasiyet", "Yüksek değer kısık seslerde de güçlü tepki verir.",
+    depCard("music.enabled", card(t("Ses"), t("Işıkların sese ne kadar ve nasıl tepki vereceği."),
+      sliderRow("music.sensitivity", t("Hassasiyet"), t("Yüksek değer kısık seslerde de güçlü tepki verir."),
         { min: 0.3, max: 3, step: 0.05, def: D.sensitivity, fmt: v => nf(v, 2) + "×" }),
-      sliderRow("music.min_level", "Sessizlik eşiği", "Bunun altındaki sesler müzik sayılmaz.",
-        { min: 0, max: 0.2, step: 0.005, def: D.min_level, fmt: v => "%" + nf(v * 100, 1) }),
-      sliderRow("music.smoothing", "Yumuşatma", "Düşük değer daha yumuşak geçiş, yüksek değer daha hızlı tepki verir.",
+      sliderRow("music.min_level", t("Sessizlik eşiği"), t("Bunun altındaki sesler müzik sayılmaz."),
+        { min: 0, max: 0.2, step: 0.005, def: D.min_level, fmt: v => pctN(v * 100, 1) }),
+      sliderRow("music.smoothing", t("Yumuşatma"), t("Düşük değer daha yumuşak geçiş, yüksek değer daha hızlı tepki verir."),
         { min: 0.1, max: 1, step: 0.01, def: D.smoothing, fmt: v => nf(v, 2) }),
-      toggleRow("music.beat_flash", "Vuruş parlaması", "Bas vuruşlarında kısa bir parlama.", D.beat_flash, { dep: true }),
-      toggleRow("music.mouse", "Fare de tepki versin", "Üst LED tiz, orta LED orta sesler, logo bas.", D.mouse, { dep: true }))),
+      toggleRow("music.beat_flash", t("Vuruş parlaması"), t("Bas vuruşlarında kısa bir parlama."), D.beat_flash, { dep: true }),
+      toggleRow("music.mouse", t("Fare de tepki versin"), t("Üst LED tiz, orta LED orta sesler, logo bas."), D.mouse, { dep: true }))),
   ];
+}
+
+/* ---------- Cihazlar ---------- */
+/* /api/devices: "detected" = what is physically plugged in (USB scan, real model names);
+   "devices" = what a backend can actually drive. detected[].driven_by links the two, and the
+   enable switch writes the driven device ids into config devices.disabled. */
+const TYPE_NAMES = () => ({ keyboard: t("Klavye"), mouse: t("Fare"), headset: t("Kulaklık"), mousepad: t("Mouse pad"),
+  speaker: t("Hoparlör"), light: t("Işık"), receiver: t("Kablosuz alıcı"), other: t("Diğer") });
+const FORM_NAMES = () => ({ full: t("Tam boy"), tkl: "TKL", "75": pctN(75), "65": pctN(65), "60": pctN(60) });
+const STATUS = () => ({
+  active: ["on", t("Aktif")], needs_software: ["wait", t("Yazılım gerekli")], unknown: ["idle", t("Bilinmiyor")],
+  no_rgb: ["idle", t("RGB yok")], unsupported: ["idle", t("Desteklenmiyor")],
+});
+/* known backends, shown even before the device service answers, with how to get each working */
+const BACKENDS = () => [
+  { id: "suki", name: "SUKI", hint: t("SUKI TKL klavyeler için yerleşik sürücü; ek program gerekmez.") },
+  { id: "steelseries", name: "SteelSeries GG", hint: t("SteelSeries GG açık olsun; klavye, fare, kulaklık ve OLED ekranlar kendiliğinden bulunur.") },
+  { id: "razer", name: "Razer Chroma", hint: t("Razer Synapse açık olsun ve Chroma Connect modülü yüklü olsun.") },
+  { id: "logitech", name: "Logitech G HUB", hint: t("Logitech G HUB açık olsun.") },
+  { id: "corsair", name: "Corsair iCUE", hint: t("iCUE açık olsun ve iCUE SDK dosyasını (iCUESDK.x64_2019.dll) uygulamanın yanına koyun.") },
+  { id: "openrgb", name: "OpenRGB", hint: t("OpenRGB'yi açın ve SDK Server sekmesinden sunucuyu başlatın. Diğer yolların desteklemediği çoğu cihaz bu yolla çalışır.") },
+];
+function deviceMeta(d) {
+  const lay = d.layout || {};
+  const parts = [];
+  if (d.vendor) parts.push(d.vendor);
+  parts.push(TYPE_NAMES()[d.type] || TYPE_NAMES().other);
+  if (d.type === "keyboard" && lay.form) parts.push(FORM_NAMES()[String(lay.form).replace("%", "")] || lay.form);
+  if (lay.per_key) parts.push(t("tuş başına RGB"));
+  else if (lay.zones) parts.push(t("{n} bölge", { n: lay.zones }));
+  if (d.oled) parts.push(t("OLED ekran"));
+  return parts.join(" · ");
+}
+function backendName(id) {
+  const a = DATA.devices && Array.isArray(DATA.devices.backends) ? DATA.devices.backends.find(b => b.id === id) : null;
+  const k = BACKENDS().find(x => x.id === id);
+  return k ? k.name : a ? a.name : id;
+}
+function setDisabled(ids, off) {
+  const list = (get("devices.disabled", []) || []).filter(x => !ids.includes(x));
+  if (off) list.push(...ids);
+  set("devices.disabled", list);
+}
+const detName = d => d.name || [d.vendor, d.model].filter(Boolean).join(" ") || d.product || d.id;
+const isHiddenDet = d => (d.type === "receiver" || d.type === "other") && (d.status === "no_rgb" || d.rgb === false);
+/* plugged-in hardware joined with the devices that drive it */
+function deviceEntries() {
+  const D = DATA.devices;
+  if (!D) return null;
+  const devs = Array.isArray(D.devices) ? D.devices : [];
+  const det = Array.isArray(D.detected) ? D.detected : null;
+  const used = new Set();
+  const out = [];
+  if (det) for (const x of det) {
+    const linked = devs.filter(v => (Array.isArray(x.driven_by) && x.driven_by.includes(v.id)) || (v.hid && v.hid === x.id));
+    linked.forEach(v => used.add(v.id));
+    const merged = { ...x, name: detName(x) };
+    // a driving device may know the layout better (e.g. per-key bitmap); use it when the scan has none
+    if (linked[0] && (!x.layout || !Object.keys(x.layout).length)) merged.layout = linked[0].layout;
+    if (linked[0] && x.oled == null) merged.oled = linked[0].oled;
+    out.push({ det: merged, linked, hidden: isHiddenDet(x), status: x.status || (linked.length ? "active" : "unknown") });
+  }
+  // driven devices without a USB match (OpenRGB network devices, older backends without "detected")
+  for (const v of devs) if (!used.has(v.id)) out.push({ det: v, linked: [v], hidden: false, status: v.connected === false ? "unknown" : "active" });
+  const rank = { active: 0, needs_software: 1, unknown: 2, unsupported: 3, no_rgb: 4 };
+  return out.sort((a, b) => (rank[a.status] ?? 5) - (rank[b.status] ?? 5));
+}
+async function reloadDevices(rebuild = true) {
+  const next = okDevices(await tryGet("/api/devices"));
+  const changed = JSON.stringify(next) !== JSON.stringify(DATA.devices);
+  DATA.devices = next;
+  if (changed && rebuild) { rebuildPage("cihazlar"); rebuildPage("oled"); if (statusEls.art) statusEls.art.innerHTML = heroArt(); }
+  return changed;
+}
+function deviceRow(e, disabled) {
+  const d = e.det;
+  const ids = e.linked.map(v => v.id);
+  const enabled = ids.length ? ids.every(id => !disabled.has(id)) && e.linked.every(v => v.enabled !== false || !disabled.has(v.id)) : false;
+  const lit = e.status === "active" && enabled;
+  const thumb = h("div", { class: "dev-thumb t-" + (d.type || "other") + (lit ? "" : " off"), html: devSVG(d) });
+  const [kind, label] = STATUS()[e.status] || STATUS().unknown;
+  const via = [...new Set(e.linked.map(v => v.backend).filter(Boolean))].map(backendName);
+  const hint = e.status !== "active" ? tl(d.hint) : "";
+  let ctrl = null;
+  const id = nid("dev-" + (ids[0] || d.id));
+  if (ids.length) {
+    ctrl = switchEl(enabled, v => { setDisabled(ids, !v); thumb.classList.toggle("off", !v || e.status !== "active"); }, id);
+    ctrl.setAttribute("aria-label", t("{name} ışıkları", { name: d.name }));
+  }
+  return h("div", { class: "dev-row" + (ctrl ? "" : " no-ctrl") },
+    thumb,
+    h("div", { class: "dev-text" },
+      ctrl ? h("label", { class: "dev-name", for: id }, d.name) : h("div", { class: "dev-name" }, d.name),
+      h("div", { class: "dev-meta" }, deviceMeta(d)),
+      via.length ? h("div", { class: "dev-meta dim-meta" }, t("{b} üzerinden", { b: via.join(", ") })) : null,
+      hint ? h("div", { class: "dev-hint" }, hint) : null),
+    stateEl(kind, label),
+    ctrl || h("span", { class: "ctrl-gap" }));
+}
+function buildCihazlar() {
+  const D = DATA.devices;
+  const disabled = new Set(get("devices.disabled", []) || []);
+  const refresh = btn(t("Yenile"), async (ev) => {
+    const b = ev.currentTarget; b.disabled = true; b.classList.add("busy");
+    const changed = await reloadDevices();
+    b.disabled = false; b.classList.remove("busy");
+    if (!changed) okOnce(t("Liste güncel"));
+  }, { icon: IC.refresh, cls: "sm ghost" });
+
+  const out = [];
+  const entries = deviceEntries();
+  if (!entries) {
+    out.push(emptyState(IC.plug, t("Cihaz servisine ulaşılamadı"),
+      t("Cihaz listesi uygulamanın yeni sürümüyle gelir. RGB Sync güncel ve açıksa birkaç saniye sonra tekrar deneyin."), refresh));
+  } else {
+    const shown = entries.filter(e => !e.hidden), hidden = entries.filter(e => e.hidden);
+    const active = shown.filter(e => e.status === "active").length;
+    out.push(h("div", { class: "page-meta" },
+      h("span", null, shown.length ? t("{n} cihaz takılı, {c} tanesi aktif", { n: shown.length, c: active }) : t("Henüz cihaz yok")), refresh));
+    if (!shown.length) {
+      out.push(emptyState(IC.plug, t("Henüz cihaz bulunamadı"),
+        t("Aşağıdaki bağlantılardan cihazınıza uygun olanı açın, ilgili programı başlatın ve Yenile'ye basın.")));
+    } else {
+      const list = h("div", { class: "dev-list" }, shown.map(e => deviceRow(e, disabled)));
+      out.push(card(t("Takılı cihazlar"), t("Kapattığınız cihazların ışıklarına RGB Sync dokunmaz."), list,
+        hidden.length ? h("details", { class: "adv hidden-devs" },
+          h("summary", null, h("span", { html: IC.arrow }), t("RGB'si olmayan {n} cihaz gizlendi", { n: hidden.length })),
+          h("div", { class: "hidden-list" }, hidden.map(e => h("div", null, e.det.name, h("span", null, " · " + (TYPE_NAMES()[e.det.type] || TYPE_NAMES().other)))))) : null));
+    }
+  }
+
+  // backends (connections)
+  const apiB = D && Array.isArray(D.backends) ? D.backends : [];
+  const known = BACKENDS();
+  const ids = [...known.map(b => b.id), ...apiB.map(b => b.id).filter(id => !known.some(k => k.id === id))];
+  const rows = ids.map(id => {
+    const k = known.find(b => b.id === id) || { id, name: id, hint: "" };
+    const a = apiB.find(b => b.id === id);
+    const path = "devices.backends." + id;
+    const rid = nid(path);
+    const cur = get(path, a ? a.enabled !== false : true);
+    let state;
+    if (!cur) state = stateEl("idle", t("Kapalı"));
+    else if (!a) state = D ? stateEl("idle", t("Bilinmiyor")) : null;
+    else if (a.running && a.devices) state = stateEl("on", t("{n} cihaz", { n: a.devices }));
+    else state = stateEl("idle", t("Bulunamadı"));
+    return h("div", { class: "row be-row" },
+      h("div", { class: "row-text" },
+        h("label", { class: "row-label", for: rid }, k.name || (a && a.name)),
+        h("span", { class: "row-hint", id: rid + "-hint" }, tl(a && a.hint) || k.hint)),
+      h("div", { class: "row-ctrl" }, state, switchEl(cur, v => set(path, v), rid, rid + "-hint")));
+  });
+  const hostIn = h("input", { type: "text", class: "field host", value: get("devices.openrgb_host", "127.0.0.1"), spellcheck: "false", "aria-label": t("OpenRGB adresi") });
+  hostIn.addEventListener("change", () => { const v = hostIn.value.trim() || "127.0.0.1"; hostIn.value = v; set("devices.openrgb_host", v); });
+  const portIn = h("input", { type: "number", class: "field num port", min: 1, max: 65535, value: get("devices.openrgb_port", 6742), "aria-label": t("Port") });
+  portIn.addEventListener("change", () => { const v = clamp(Math.round(+portIn.value || 6742), 1, 65535); portIn.value = v; set("devices.openrgb_port", v); });
+  const adv = h("details", { class: "adv" },
+    h("summary", null, h("span", { html: IC.arrow }), t("Gelişmiş")),
+    h("div", { class: "card" },
+      toggleRow("devices.openrgb_all", t("Tüm cihazları OpenRGB ile sür"),
+        t("Markaların kendi programları yerine her şeyi OpenRGB üzerinden kontrol eder. Bir marka programıyla sorun yaşarsanız deneyin."), false),
+      row(t("OpenRGB adresi"), t("OpenRGB başka bir bilgisayarda çalışıyorsa adresini ve portunu yazın."), [hostIn, portIn], { cls: "sub" })));
+  out.push(card(t("Bağlantılar"), t("RGB Sync cihazlara bu programlar üzerinden ulaşır. Kullanmadıklarınızı kapatabilirsiniz."), rows, adv));
+  return out;
 }
 
 /* ---------- OLED ---------- */
 const COUCOU_DEFAULTS = { enabled: true, oled: true, lights: true };
-const OLED_DEFAULTS = { enabled: true, idle_minutes: 5, idle_text: "BishaThemis", clock: true, music: true,
-  system: true, league: true, visualizer: true, mascot: true };
+const OLED_DEFAULTS = { enabled: true, idle_minutes: 5, idle_text: "RGB Sync", clock: true, music: true,
+  system: true, league: true, games: true, visualizer: true, mascot: true };
 function buildOled() {
   const D = OLED_DEFAULTS;
+  const oledDevs = DATA.devices ? [...DATA.devices.devices.filter(d => d.oled), ...(DATA.devices.detected || []).filter(d => d.oled && !(d.driven_by || []).length).map(d => ({ ...d, name: d.name || d.product }))] : null;
 
   // --- decorative 128x40 monochrome preview ---
-  const cv = h("canvas", { class: "oled-canvas", width: 128, height: 40, role: "img", "aria-label": "OLED ekran önizlemesi" });
+  const cv = h("canvas", { class: "oled-canvas", width: 128, height: 40, role: "img", "aria-label": t("OLED ekran önizlemesi") });
   const ctx = cv.getContext("2d");
   let view = "clock", idleX = 0, idleDir = 1, timer = null;
   const mono = () => { // threshold to pure black/white for an authentic 1-bit look
@@ -1044,14 +1568,18 @@ function buildOled() {
     ctx.putImageData(img, 0, 0);
   };
   const idleText = () => (get("oled.idle_text", D.idle_text) || "").trim() || D.idle_text;
+  const now = new Date();
+  const clockText = now.toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit", hour12: false });
+  const part = o => now.toLocaleDateString(locale(), o).replace(/\./g, "");
+  const dateText = part({ weekday: "short" }) + " " + part({ day: "numeric" }) + " " + part({ month: "short" });
   const draw = () => {
     ctx.fillStyle = "#000"; ctx.fillRect(0, 0, 128, 40);
     ctx.fillStyle = "#fff"; ctx.textBaseline = "alphabetic";
     if (view === "clock") {
       ctx.font = "bold 22px Consolas, 'Cascadia Mono', monospace";
-      ctx.textAlign = "center"; ctx.fillText("23:41", 64, 24);
+      ctx.textAlign = "center"; ctx.fillText(clockText, 64, 24);
       ctx.font = "10px Consolas, 'Cascadia Mono', monospace";
-      ctx.fillText("Per 18 Ara", 64, 36);
+      ctx.fillText(dateText, 64, 36);
     } else {
       ctx.font = "bold 14px Consolas, 'Cascadia Mono', monospace";
       ctx.textAlign = "left";
@@ -1084,16 +1612,11 @@ function buildOled() {
     if (v === "idle" && !REDUCED) timer = setInterval(tick, 120);
     draw();
   };
-  const tabs = h("div", { class: "seg", role: "radiogroup", "aria-label": "Önizleme ekranı" },
-    [["clock", "Saat"], ["idle", "Boşta"]].map(([v, t]) => {
-      const inp = h("input", { type: "radio", name: "oledview", value: v });
-      inp.checked = v === view;
-      inp.addEventListener("change", () => inp.checked && setView(v));
-      return h("label", null, inp, h("span", null, t));
-    }));
+  const tabs = segLocal("oledview-" + (++uid), [{ value: "clock", label: t("Saat") }, { value: "idle", label: t("Boşta") }], view, v => setView(v), null, t("Önizleme ekranı"));
+  const cap = t("Önizleme (temsili) · 128×40") + (oledDevs && oledDevs.length ? " · " + oledDevs.map(d => d.name).join(", ") : "");
   const previewCard = h("div", { class: "oled-stage" },
     h("div", { class: "bezel" }, h("div", { class: "glass" }, cv)),
-    h("div", { class: "oled-foot" }, h("span", { class: "oled-cap" }, "Önizleme (temsili) · 128×40"), tabs));
+    h("div", { class: "oled-foot" }, h("span", { class: "oled-cap" }, cap), tabs));
 
   // --- idle text input ---
   const tid = nid("oled.idle_text");
@@ -1109,49 +1632,60 @@ function buildOled() {
   txt.addEventListener("input", count); count();
 
   const master = card(null, null,
-    toggleRow("oled.enabled", "OLED ekranı kullan", "Apex 7'nin ekranında saat, şarkı, sistem ve LoL bilgilerini gösterir.", D.enabled, { cls: "master" }));
+    toggleRow("oled.enabled", t("OLED ekranı kullan"), t("Klavyenin ekranında saat, şarkı, sistem ve oyun bilgilerini gösterir."), D.enabled, { cls: "master" }));
 
-  const idleCard = card("Boşta", null,
-    row("Boşta yazısı", "Bilgisayar kullanılmadığında ekranda kayan yazı.", [txt, counter], { id: tid, dep: true }),
-    sliderRow("oled.idle_minutes", "Bekleme süresi", "Bu süre boyunca klavye ve fare kullanılmazsa boşta ekranı açılır.",
-      { min: 1, max: 60, step: 1, def: D.idle_minutes, fmt: v => v + " dk" }),
-    noteRow("Ekran yanmasını önlemek için boşta yazısı yavaşça hareket eder.", IC.sleep));
+  const idleCard = card(t("Boşta"), null,
+    row(t("Boşta yazısı"), t("Bilgisayar kullanılmadığında ekranda kayan yazı."), [txt, counter], { id: tid, dep: true }),
+    sliderRow("oled.idle_minutes", t("Bekleme süresi"), t("Bu süre boyunca klavye ve fare kullanılmazsa boşta ekranı açılır."),
+      { min: 1, max: 60, step: 1, def: D.idle_minutes, fmt: v => t("{n} dk", { n: v }) }),
+    noteRow(t("Ekran yanmasını önlemek için boşta yazısı yavaşça hareket eder."), IC.sleep));
 
-  const showCard = card("Gösterilecekler", null,
-    toggleRow("oled.clock", "Saat ve tarih", null, D.clock, { dep: true }),
-    toggleRow("oled.music", "Çalan şarkı (Spotify)", null, D.music, { dep: true }),
-    toggleRow("oled.visualizer", "Müzik çubukları", null, D.visualizer, { dep: true }),
-    toggleRow("oled.system", "İşlemci kullanımı", null, D.system, { dep: true }),
-    toggleRow("oled.mascot", "Maskot", "Saat ekranında imleci gözleriyle takip eden, hızlı tıklayınca başı dönen, boştayken uyuyan küçük maskot. Açıkken işlemci göstergesinin yerini alır.", D.mascot, { dep: true }),
-    toggleRow("oled.league", "League of Legends bilgileri", "Maç arama süresi, şampiyon seçimi, can/mana, K/D/A, altın, süre, maç sonucu ve LP", D.league, { dep: true }));
+  const showCard = card(t("Gösterilecekler"), null,
+    toggleRow("oled.clock", t("Saat ve tarih"), null, D.clock, { dep: true }),
+    toggleRow("oled.music", t("Çalan şarkı (Spotify)"), null, D.music, { dep: true }),
+    toggleRow("oled.visualizer", t("Müzik çubukları"), null, D.visualizer, { dep: true }),
+    toggleRow("oled.system", t("İşlemci kullanımı"), null, D.system, { dep: true }),
+    toggleRow("oled.mascot", t("Maskot"), t("Saat ekranında imleci gözleriyle takip eden, hızlı tıklayınca başı dönen, boştayken uyuyan küçük maskot. Açıkken işlemci göstergesinin yerini alır."), D.mascot, { dep: true }),
+    toggleRow("oled.games", t("Oyun ekranı"), t("Desteklenen oyunlarda can, mermi, hız veya vites gibi bilgileri ekranda gösterir."), D.games, { dep: true }),
+    toggleRow("oled.league", t("League of Legends bilgileri"), t("Maç arama süresi, şampiyon seçimi, can/mana, K/D/A, altın, süre, maç sonucu ve LP"), D.league, { dep: true }));
 
-  // fonts may not be ready on first paint
-  requestAnimationFrame(draw);
+  requestAnimationFrame(draw); // fonts may not be ready on first paint
   const CD = COUCOU_DEFAULTS;
   const coucouCard = card("Claude Code (Coucou)", null,
-    toggleRow("coucou.enabled", "Claude etkinliğini göster",
-      "Coucou'nun kaydından Claude Code'un ne yaptığını okur: çalışıyor, izin bekliyor, bitti. Sadece okur.", CD.enabled),
-    toggleRow("coucou.oled", "OLED'de göster",
-      "Saat ekranında küçük Claude paneli; izin beklerken yanıp sönen uyarı; bitince süre ve araç sayısı.", CD.oled, { dep: true }),
-    toggleRow("coucou.lights", "Işıklarda göster",
-      "Çalışırken PrtSc/ScrLk/Pause turuncu nabız atar, izin beklerken klavye amber yanıp söner, bitince yeşil dalga. LoL maçı sırasında devre dışı.", CD.lights, { dep: true }));
+    toggleRow("coucou.enabled", t("Claude etkinliğini göster"),
+      t("Coucou'nun kaydından Claude Code'un ne yaptığını okur: çalışıyor, izin bekliyor, bitti. Sadece okur."), CD.enabled),
+    toggleRow("coucou.oled", t("OLED'de göster"),
+      t("Saat ekranında küçük Claude paneli; izin beklerken yanıp sönen uyarı; bitince süre ve araç sayısı."), CD.oled, { dep: true }),
+    toggleRow("coucou.lights", t("Işıklarda göster"),
+      t("Çalışırken PrtSc/ScrLk/Pause turuncu nabız atar, izin beklerken klavye amber yanıp söner, bitince yeşil dalga. LoL maçı sırasında devre dışı."), CD.lights, { dep: true }));
   coucouCard.dataset.dep = "coucou.enabled";
   coucouCard.dataset.depDisable = "";
 
-  return [previewCard, master, depCard("oled.enabled", idleCard), depCard("oled.enabled", showCard), coucouCard];
+  const head = [];
+  if (oledDevs && !oledDevs.length) {
+    head.push(emptyState(IC.oled || ICONS.oled, t("Ekranlı klavye bulunamadı"),
+      t("Bu sayfa, üzerinde küçük OLED ekran olan SteelSeries klavyeler (ör. Apex serisi) içindir. SteelSeries GG açıkken böyle bir klavye bağlarsanız ekran burada görünür. Ayarlarınız aşağıda saklı kalır."),
+      btn(t("Cihazlar"), () => go("cihazlar"), { icon: ICONS.cihazlar, cls: "sm ghost" })));
+  } else {
+    if (!oledDevs) head.push(callout(t("Bu özellik, üzerinde OLED ekran olan bir SteelSeries klavye (ör. Apex serisi) ve açık SteelSeries GG gerektirir."), ICONS.oled));
+    head.push(previewCard);
+  }
+  const settings = [master, depCard("oled.enabled", idleCard), depCard("oled.enabled", showCard), coucouCard];
+  if (oledDevs && !oledDevs.length) settings.forEach(s => s.classList.add("parked"));
+  return [...head, ...settings];
 }
 
 /* ---------- Fare ---------- */
 function buildFare() {
   const zones = [
-    { name: "Üst", desc: "Üstteki 2 LED" },
-    { name: "Orta", desc: "Ortadaki 2 LED" },
-    { name: "Logo", desc: "Avuç içindeki logo" },
+    { name: t("Üst"), desc: t("Üstteki 2 LED") },
+    { name: t("Orta"), desc: t("Ortadaki 2 LED") },
+    { name: t("Logo"), desc: t("Avuç içindeki logo") },
   ];
   const ns = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(ns, "svg");
   svg.setAttribute("viewBox", "0 0 120 190"); svg.setAttribute("class", "mouse-svg");
-  svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "Fare üzerindeki üç ışık bölgesi");
+  svg.setAttribute("role", "img"); svg.setAttribute("aria-label", t("Fare üzerindeki üç ışık bölgesi"));
   svg.innerHTML = `
     <rect class="body" x="10" y="6" width="100" height="178" rx="50"/>
     <path class="line" d="M60 6v52M10 58h100"/>
@@ -1170,29 +1704,277 @@ function buildFare() {
     rowsEl.children[i].classList.toggle("hl", on);
   };
   const paint = () => {
-    const o = order();
-    o.forEach((v, i) => { selects[i].value = v; svg.querySelector(`g[data-z="${i}"] text`).textContent = (+v) + 1; });
+    order().forEach((v, i) => { selects[i].value = v; svg.querySelector(`g[data-z="${i}"] text`).textContent = (+v) + 1; });
   };
   zones.forEach((z, i) => {
     const id = "mz" + i;
-    const sel = h("select", { id }, [0, 1, 2].map(v => h("option", { value: v }, "Kaynak " + (v + 1))));
+    const sel = h("select", { id }, [0, 1, 2].map(v => h("option", { value: v }, t("Kaynak {n}", { n: v + 1 }))));
     sel.addEventListener("change", () => {
       const o = order(); const nv = +sel.value; const j = o.indexOf(nv);
       if (j !== -1 && j !== i) o[j] = o[i];
       o[i] = nv; set("mouse_zone_order", o); paint();
     });
     selects.push(sel);
-    const r = h("div", { class: "zone-row" },
-      h("label", { for: id }, z.name, h("small", null, z.desc)), sel);
+    const r = h("div", { class: "zone-row" }, h("label", { for: id }, z.name, h("small", null, z.desc)), sel);
     for (const ev of ["mouseenter", "focusin"]) r.addEventListener(ev, () => hl(i, true));
     for (const ev of ["mouseleave", "focusout"]) r.addEventListener(ev, () => hl(i, false));
     rowsEl.append(r);
   });
   paint();
+  const mice = DATA.devices ? DATA.devices.devices.filter(d => d.type === "mouse") : null;
   return [
-    card("Bölge sırası", "Her fiziksel bölgenin hangi ışık kaynağını göstereceğini seçin. Aynı kaynağı seçerseniz iki bölge yer değiştirir.",
+    mice && !mice.length ? callout(t("Şu an bağlı bir fare bulunamadı. Bu ayar, 3 ışık bölgeli fareler (ör. SteelSeries Rival 3) içindir.")) : null,
+    card(t("Bölge sırası"), t("Her fiziksel bölgenin hangi ışık kaynağını göstereceğini seçin. Aynı kaynağı seçerseniz iki bölge yer değiştirir."),
       h("div", { class: "mouse-wrap" }, svg, rowsEl)),
   ];
+}
+
+/* ---------- Oyunlar ---------- */
+/* Per-game settings live in config games.<id>: enabled, features {bool}, colors {[r,g,b]} and scalars.
+   Keys without a label here (and not labelled by the backend through games[].labels) stay hidden.
+   Turkish labels; English comes from the dictionary. */
+const GAME_FEATURES = {
+  health: "Can", ammo: "Mermi", armor: "Zırh", money: "Para", kills: "Öldürmeler", flashbang: "Flaş bombası",
+  burning: "Yanma", smoke: "Duman", bomb: "Bomba", round_result: "Raunt sonucu", mouse_zones: "Fare göstergeleri",
+  mana: "Mana", abilities: "Yetenek seviyeleri", items: "Eşyalar", gold: "Altın", day_night: "Gündüz ve gece",
+  roshan: "Roshan", result: "Maç sonucu", hull: "Gövde sağlamlığı", pips: "Güç dağılımı (SYS/ENG/WEP)",
+  shields: "Kalkanlar", hardpoints: "Silahlar açık", landing_gear: "İniş takımı", fsd: "FSD sıçraması", heat: "Isı",
+  events: "Olaylar", rev_lights: "Devir ışıkları", speed: "Hız", ers: "ERS", drs: "DRS", pit_limiter: "Pit hız sınırlayıcı",
+  flags: "Bayraklar", safety_car: "Güvenlik aracı", start_lights: "Start ışıkları", chequered: "Dama bayrağı",
+  rev_bar: "Devir çubuğu", pedals: "Gaz ve fren", gear_flash: "Vites değişiminde parlama", tyre_slip: "Lastik kayması",
+  shift_lights: "Vites ışıkları", boost: "Boost", score: "Skor", ball_speed: "Top hızı", goals: "Goller",
+  demos: "Demolitionlar", overtime: "Uzatma",
+};
+const GAME_COLORS = {
+  ct: "Terörle Mücadele", t: "Teröristler", dead: "Ölü", kill: "Öldürme", headshot: "Kafadan vuruş", ammo: "Mermi",
+  low_ammo: "Az mermi", armor: "Zırh", money: "Para", bomb: "Bomba", mvp: "MVP", radiant: "Radiant", dire: "Dire",
+  mana: "Mana", ability: "Yetenek", no_mana: "Yetersiz mana", gold: "Altın", day: "Gündüz", night: "Gece", roshan: "Roshan",
+  hud: "HUD", shields: "Kalkanlar", sys: "SYS (sistemler)", eng: "ENG (motorlar)", wep: "WEP (silahlar)", fsd: "FSD",
+  combat: "Çatışma", drs: "DRS", pit: "Pit", safety_car: "Güvenlik aracı", ers: "ERS", speed: "Hız", throttle: "Gaz",
+  brake: "Fren", shift: "Vites uyarısı", death: "Ölüm", advancement: "Başarım", goal: "Hedef", challenge: "Meydan okuma",
+  join: "Oyuna katılma", boost: "Boost", supersonic: "Süpersonik", enemy_goal: "Rakip golü", demo: "Demolition", ball: "Top",
+};
+/* scalars shown up front */
+const GAME_MAIN = {
+  base_brightness: { label: "Taban parlaklık", hint: "Efektler dışında klavyenin oyun içi parlaklığı.", kind: "pct" },
+  low_ammo: { label: "Az mermi eşiği", hint: "Şarjör bu oranın altına inince mermi çubuğu kırmızıya döner.", kind: "pct" },
+  shift_at: { label: "Vites uyarısı", hint: "Devir bu orana ulaşınca vites ışıkları yanar.", kind: "pct" },
+  gold_target: { label: "Altın hedefi", hint: "Altın çubuğunun dolması için gereken miktar.", kind: "int", min: 100, max: 50000, step: 100, unit: "altın" },
+  max_speed_kmh: { label: "En yüksek hız", hint: "Hız çubuğunun dolduğu hız.", kind: "int", min: 50, max: 500, step: 5, unit: "km/s" },
+  event_seconds: { label: "Olay süresi", hint: "Ölüm veya başarım efektinin ne kadar süreceği.", kind: "int", min: 1, max: 30, step: 1, unit: "sn" },
+  base_color: { label: "Taban rengi", hint: "Oyun açıkken efektlerin altındaki renk.", kind: "color" },
+};
+/* scalars in the collapsed "Gelişmiş" section */
+const GAME_ADV = {
+  port: { label: "Port", hint: "Oyunun veri gönderdiği port. Başka bir program (ör. SimHub) aynı portu kullanıyorsa değiştirin.", kind: "int", min: 1, max: 65535, step: 1 },
+  listen_host: { label: "Dinlenen adres", hint: "Telemetri başka bir bilgisayardan geliyorsa 0.0.0.0 yazın.", kind: "text" },
+  packet_rate: { label: "Paket hızı", hint: "Oyunun saniyede kaç veri paketi göndereceği.", kind: "int", min: 1, max: 120, step: 1, unit: "Hz" },
+  install_dir: { label: "Oyun klasörü", hint: "Boş bırakılırsa otomatik bulunur.", kind: "text" },
+  journal_dir: { label: "Günlük klasörü", hint: "Boş bırakılırsa varsayılan Elite Dangerous günlük klasörü kullanılır.", kind: "text" },
+  log_paths: { label: "Günlük dosyaları", hint: "Her satıra bir latest.log yolu. Boş bırakılırsa bilinen başlatıcılar aranır.", kind: "lines" },
+  player_name: { label: "Oyuncu adı", hint: "Sunucuda yalnızca kendi olaylarınıza tepki vermek için.", kind: "text" },
+};
+/* Fallback per-game defaults (mirrors games/*.py defaults()) so options show before config.json has a games.<id> entry.
+   The backend may send its own as games[].defaults, which wins. */
+const GAME_DEFAULTS = {"cs2":{"enabled":true,"port":47830,"install_dir":"","base_brightness":0.45,"low_ammo":0.25,"features":{"health":true,"ammo":true,"armor":true,"money":true,"kills":true,"flashbang":true,"burning":true,"smoke":true,"bomb":true,"round_result":true,"mouse_zones":true},"colors":{"ct":[40,110,255],"t":[255,140,0],"dead":[120,0,0],"kill":[255,30,30],"headshot":[255,255,255],"ammo":[255,210,60],"low_ammo":[255,0,0],"armor":[90,160,255],"money":[40,255,90],"bomb":[255,0,0],"mvp":[255,200,0]}},"dota2":{"enabled":true,"port":47831,"install_dir":"","base_brightness":0.45,"gold_target":4000,"features":{"health":true,"mana":true,"abilities":true,"items":true,"gold":true,"day_night":true,"kills":true,"roshan":true,"result":true,"mouse_zones":true},"colors":{"radiant":[40,220,60],"dire":[230,40,30],"mana":[0,110,255],"dead":[90,0,0],"ability":[255,255,255],"no_mana":[0,90,255],"gold":[255,200,0],"day":[255,190,80],"night":[30,50,160],"kill":[255,40,0],"roshan":[255,120,0]}},"elite":{"enabled":true,"journal_dir":"","base_brightness":0.5,"features":{"hull":true,"pips":true,"shields":true,"hardpoints":true,"landing_gear":true,"fsd":true,"heat":true,"events":true,"mouse_zones":true},"colors":{"hud":[255,110,0],"shields":[0,150,255],"sys":[0,120,255],"eng":[255,220,0],"wep":[255,30,0],"fsd":[170,60,255],"combat":[255,0,0]}},"f1":{"enabled":true,"listen_host":"127.0.0.1","port":20777,"max_speed_kmh":340,"base_color":[10,10,40],"features":{"rev_lights":true,"speed":true,"ers":true,"drs":true,"pit_limiter":true,"flags":true,"safety_car":true,"start_lights":true,"chequered":true,"mouse_zones":true},"colors":{"drs":[0,255,60],"pit":[0,120,255],"safety_car":[255,150,0],"ers":[255,220,0],"speed":[0,200,255]}},"forza":{"enabled":true,"listen_host":"127.0.0.1","port":5300,"max_speed_kmh":300,"shift_at":0.92,"base_color":[20,0,40],"features":{"rev_bar":true,"speed":true,"pedals":true,"gear_flash":true,"tyre_slip":true,"mouse_zones":true},"colors":{"speed":[0,200,255],"throttle":[0,255,60],"brake":[255,0,0],"shift":[80,120,255]}},"iracing":{"enabled":true,"max_speed_kmh":320,"base_color":[0,10,40],"features":{"shift_lights":true,"speed":true,"pedals":true,"flags":true,"pit_limiter":true,"start_lights":true,"mouse_zones":true}},"minecraft":{"enabled":true,"log_paths":[],"player_name":"","event_seconds":4,"colors":{"death":[255,0,0],"advancement":[80,255,80],"goal":[0,200,255],"challenge":[190,60,255],"join":[80,255,80]}},"rocket_league":{"enabled":true,"port":49123,"packet_rate":30,"install_dir":"","base_brightness":0.45,"features":{"boost":true,"score":true,"ball_speed":true,"goals":true,"demos":true,"overtime":true,"result":true,"mouse_zones":true},"colors":{"boost":[255,140,0],"supersonic":[255,255,255],"enemy_goal":[255,0,0],"demo":[255,255,255],"ball":[200,200,255]}}};
+function mergeDefaults(def, cur) {
+  if (!def || typeof def !== "object" || Array.isArray(def)) return cur === undefined ? def : cur;
+  const out = { ...def };
+  if (cur && typeof cur === "object" && !Array.isArray(cur)) for (const [k, v] of Object.entries(cur)) out[k] = mergeDefaults(def[k], v);
+  return out;
+}
+/* fill config games.<id> with defaults in memory so every option shows and a save writes a complete entry */
+function ensureGameDefaults(G) {
+  if (!G || !cfg) return;
+  if (!cfg.games || typeof cfg.games !== "object") cfg.games = {};
+  for (const g of G.games) {
+    const def = (g.defaults && typeof g.defaults === "object" ? g.defaults : null) || GAME_DEFAULTS[g.id];
+    if (def) cfg.games[g.id] = mergeDefaults(JSON.parse(JSON.stringify(def)), cfg.games[g.id]);
+  }
+}
+const gameState = {}; // id -> status element (updated in place by the poller)
+async function reloadGames(rebuild = true) {
+  const next = okGames(await tryGet("/api/games"));
+  const changed = JSON.stringify(next) !== JSON.stringify(DATA.games);
+  DATA.games = next;
+  ensureGameDefaults(next);
+  if (changed && rebuild) rebuildPage("oyunlar");
+}
+function ago(epoch) {
+  if (!epoch) return "";
+  const s = Math.max(0, Math.round(Date.now() / 1000 - epoch));
+  if (s < 60) return t("{n} sn önce", { n: s });
+  if (s < 3600) return t("{n} dk önce", { n: Math.round(s / 60) });
+  return t("{n} sa önce", { n: Math.round(s / 3600) });
+}
+function gameStatusEl(g) {
+  const st = g.status && typeof g.status === "object" ? g.status : {};
+  let el;
+  if (st.error) el = stateEl("off", t("Hata"));
+  else if (!get("games." + g.id + ".enabled", g.enabled !== false)) el = stateEl("idle", t("Kapalı"));
+  else if (g.active) el = stateEl("on", st.player ? t("Aktif · {p}", { p: st.player }) : t("Aktif"));
+  else if (st.receiving) el = stateEl("on", t("Veri geliyor"));
+  else if (st.running) el = stateEl("wait", t("Oyun açık"));
+  else el = stateEl("idle", t("Bekleniyor"));
+  el.dataset.game = g.id;
+  if (st.last_data) el.title = t("Son veri: {t}", { t: ago(st.last_data) });
+  return el;
+}
+function gameErrorEl(g) {
+  const st = g.status && typeof g.status === "object" ? g.status : {};
+  return h("div", { class: "game-error", hidden: !st.error }, st.error ? tl(st.error) : "");
+}
+function monogram(name) {
+  const w = String(name || "?").replace(/[^\p{L}\p{N} ]/gu, " ").split(/\s+/).filter(Boolean);
+  return ((w[0] || "?")[0] + (w[1] ? w[1][0] : (w[0] || "")[1] || "")).toUpperCase();
+}
+function textRow(path, label, hint, { lines = false, placeholder } = {}) {
+  const id = nid(path);
+  const cur = get(path, lines ? [] : "");
+  const inp = lines
+    ? h("textarea", { class: "field area", id, rows: 2, spellcheck: "false", placeholder, "aria-describedby": hint ? id + "-hint" : null })
+    : h("input", { type: "text", class: "field text", id, spellcheck: "false", autocomplete: "off", placeholder, "aria-describedby": hint ? id + "-hint" : null });
+  inp.value = lines ? (Array.isArray(cur) ? cur.join("\n") : String(cur || "")) : String(cur == null ? "" : cur);
+  inp.addEventListener("change", () => {
+    if (lines) set(path, inp.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean));
+    else set(path, inp.value.trim());
+  });
+  return row(label, hint, inp, { id, dep: true, stack: lines });
+}
+function scalarRow(path, spec, v) {
+  const L = t(spec.label), H = spec.hint ? t(spec.hint) : null;
+  switch (spec.kind) {
+    case "pct": return sliderRow(path, L, H, { min: 0, max: 1, step: 0.01, def: v, fmt: pct });
+    case "int": return numberRow(path, L, H, { min: spec.min, max: spec.max, step: spec.step, def: v, unit: spec.unit ? t(spec.unit) : null });
+    case "color": { const sw = swatch(path, L, isRGB(v) ? v : [0, 0, 0]); return row(L, H, sw.el, { id: sw.id, dep: true }); }
+    case "text": return textRow(path, L, H);
+    case "lines": return textRow(path, L, H, { lines: true });
+  }
+  return null;
+}
+function gameSettings(g) {
+  const base = "games." + g.id;
+  const obj = get(base, null);
+  if (!obj || typeof obj !== "object") return { main: [], adv: [] };
+  const labels = g.labels && typeof g.labels === "object" ? g.labels : {};
+  const backendLabel = k => (labels[k] ? tl(labels[k].label || labels[k]) : null);
+  const main = [], adv = [];
+  // scalars
+  for (const [k, v] of Object.entries(obj)) {
+    if (k === "enabled" || k === "features" || k === "colors") continue;
+    const spec = GAME_MAIN[k] || GAME_ADV[k];
+    if (spec) { const r = scalarRow(base + "." + k, spec, v); if (r) (GAME_ADV[k] ? adv : main).push(r); }
+    else if (backendLabel(k) && typeof v === "boolean") main.push(toggleRow(base + "." + k, backendLabel(k), null, v, { dep: true }));
+  }
+  // features: compact switch grid
+  const feats = obj.features && typeof obj.features === "object" ? obj.features : {};
+  const fk = Object.keys(feats).filter(k => typeof feats[k] === "boolean" && (GAME_FEATURES[k] || backendLabel(k)));
+  const featGrid = fk.length ? h("div", { class: "feat-grid" }, fk.map(k => {
+    const path = base + ".features." + k, id = nid(path);
+    return h("label", { class: "feat", for: id }, switchEl(get(path, true), v => set(path, v), id), h("span", null, GAME_FEATURES[k] ? t(GAME_FEATURES[k]) : backendLabel(k)));
+  })) : null;
+  // colours: swatch grid like the LoL page
+  const cols = obj.colors && typeof obj.colors === "object" ? obj.colors : {};
+  const ck = Object.keys(cols).filter(k => isRGB(cols[k]) && (GAME_COLORS[k] || backendLabel(k)));
+  const colGrid = ck.length ? h("div", { class: "swatch-grid" }, ck.map(k => {
+    const name = GAME_COLORS[k] ? t(GAME_COLORS[k]) : backendLabel(k);
+    const sw = swatch(base + ".colors." + k, name, cols[k]);
+    return h("div", { class: "sw-item", title: name }, sw.el, h("label", { for: sw.id }, name));
+  })) : null;
+  return { main, adv, featGrid, colGrid };
+}
+async function installGame(g, b, out) {
+  b.disabled = true; b.classList.add("busy");
+  try {
+    const r = await api("POST", "/api/games/" + encodeURIComponent(g.id) + "/install");
+    const msg = tl(r && (r.detail || r.error)) || (r && r.ok ? t("Kurulum tamamlandı.") : t("Kurulum yapılamadı."));
+    out.textContent = msg + (r && r.ok && r.path ? " (" + r.path + ")" : "");
+    out.classList.toggle("bad", !(r && r.ok));
+    if (r && r.ok) { okOnce(t("{name} kuruldu", { name: g.name })); setTimeout(() => reloadGames(), 1500); }
+    else toast("err", msg, 5000);
+  } catch {
+    out.textContent = t("Kurulum yapılamadı: bağlantı yok");
+    out.classList.add("bad");
+  } finally { b.disabled = false; b.classList.remove("busy"); }
+}
+function gameBlock(g) {
+  const path = "games." + g.id + ".enabled";
+  const id = nid(path);
+  const st = gameStatusEl(g);
+  const errEl = gameErrorEl(g);
+  gameState[g.id] = { st, errEl };
+  const block = h("div", { class: "game", "data-dep": path });
+  const setup = g.setup && typeof g.setup === "object" ? g.setup : {};
+  const body = [errEl];
+  if (setup.installed === false) {
+    const out = h("span", { class: "setup-out" }, tl(setup.detail) || t("Bu oyun için tek seferlik bir kurulum gerekiyor."));
+    body.push(h("div", { class: "game-setup" },
+      h("span", { class: "dot wait" }), out,
+      setup.can_install ? btn(t("Kur"), e => installGame(g, e.currentTarget, out), { cls: "sm primary" }) : null));
+  } else if (tl(setup.detail)) {
+    body.push(h("div", { class: "game-note", title: setup.path || null }, tl(setup.detail)));
+  }
+  const S = gameSettings(g);
+  const n = S.main.length + (S.featGrid ? 1 : 0) + (S.colGrid ? 1 : 0) + (S.adv.length ? 1 : 0);
+  if (n) {
+    const inner = [];
+    if (S.featGrid) inner.push(h("div", { class: "opt-sec" }, h("div", { class: "opt-title" }, t("Efektler")), S.featGrid));
+    if (S.main.length) inner.push(h("div", { class: "card" }, S.main));
+    if (S.colGrid) inner.push(h("div", { class: "opt-sec" }, h("div", { class: "opt-title" }, t("Renkler")), S.colGrid));
+    if (S.adv.length) inner.push(h("details", { class: "adv" },
+      h("summary", null, h("span", { html: IC.arrow }), t("Gelişmiş")),
+      h("div", { class: "card" }, S.adv)));
+    body.push(h("details", { class: "game-opts" },
+      h("summary", null, h("span", { html: IC.arrow }), t("Ayarlar")),
+      h("div", { class: "opt-body" }, inner)));
+  }
+  block.append(
+    h("div", { class: "game-head" },
+      h("div", { class: "game-mono", "aria-hidden": "true" }, monogram(g.name)),
+      h("div", { class: "game-text" },
+        h("label", { class: "game-name", for: id }, g.name || g.id),
+        h("div", { class: "game-api" }, tl(g.api))),
+      st,
+      switchEl(get(path, g.enabled !== false), v => {
+        set(path, v);
+        const cur = gameState[g.id]; if (cur) { const nn = gameStatusEl(g); cur.st.replaceWith(nn); cur.st = nn; }
+      }, id)),
+    h("div", { class: "game-body dep" }, body));
+  return block;
+}
+function updateGameStatus(G) {
+  for (const g of G.games) {
+    const cur = gameState[g.id];
+    if (!cur || !cur.st.isConnected) continue;
+    const nn = gameStatusEl(g); cur.st.replaceWith(nn); cur.st = nn;
+    const st = g.status || {};
+    cur.errEl.hidden = !st.error; cur.errEl.textContent = st.error ? tl(st.error) : "";
+  }
+}
+function buildOyunlar() {
+  for (const k of Object.keys(gameState)) delete gameState[k];
+  const lolPath = "league.enabled", lid = nid(lolPath);
+  const lol = h("div", { class: "game" },
+    h("div", { class: "game-head" },
+      h("div", { class: "game-mono lol", "aria-hidden": "true" }, "LoL"),
+      h("div", { class: "game-text" },
+        h("label", { class: "game-name", for: lid }, "League of Legends"),
+        h("div", { class: "game-api" }, t("Riot Live Client Data API ve oyun istemcisi"))),
+      statusEls.lolState = stateEl("idle", t("Kapalı")),
+      switchEl(get(lolPath, true), v => set(lolPath, v), lid)),
+    h("div", { class: "game-body" },
+      h("button", { type: "button", class: "linkbtn", onclick: () => go("league"), html: "<span>" + esc(t("Tüm ayarlar")) + "</span>" + IC.arrow })));
+
+  const G = DATA.games;
+  const list = h("div", { class: "game-list" }, lol);
+  const out = [callout(t("Adil oyun: yalnızca oyunların resmi olarak sunduğu veriler kullanılır. Oyun belleği okunmaz, oyuna hiçbir şey gönderilmez ve hiçbir şey otomatikleştirilmez."), IC.shield)];
+  if (G) for (const g of G.games) list.append(gameBlock(g));
+  out.push(card(t("Desteklenen oyunlar"), null, list));
+  if (!G) out.push(emptyState(IC.game, t("Diğer oyunların listesi alınamadı"),
+    t("Oyun entegrasyonları uygulamanın yeni sürümüyle gelir. RGB Sync güncel ve açıksa birkaç saniye sonra tekrar deneyin."),
+    btn(t("Tekrar dene"), () => reloadGames(), { icon: IC.refresh, cls: "sm ghost" })));
+  else if (!G.games.length) out.push(emptyState(IC.game, t("Başka oyun entegrasyonu yok"), t("Yeni oyunlar güncellemelerle eklenecek.")));
+  return out;
 }
 
 /* ---------- League of Legends ---------- */
@@ -1220,51 +2002,51 @@ const COLOR_GROUPS = [
   ["Maç sonu", { win: "Zafer", win2: "Zafer (2. renk)", lose: "Bozgun" }],
   ["İstemci", { invite: "Davet", friend_online: "Arkadaş çevrimiçi" }],
 ];
-
 function buildLeague() {
   const master = card(null, null,
-    toggleRow("league.enabled", "League of Legends efektleri", "Oyun ve istemci olaylarına göre ışıklar değişir.", true, { cls: "master" }));
+    toggleRow("league.enabled", t("League of Legends efektleri"), t("Oyun ve istemci olaylarına göre ışıklar değişir."), true, { cls: "master" }));
 
   const feats = get("league.features", {}) || {};
   const featKeys = [...Object.keys(FEATURES).filter(k => k in feats), ...Object.keys(feats).filter(k => !(k in FEATURES))];
-  const featCard = card("Özellikler", null,
-    featKeys.map(k => toggleRow("league.features." + k, FEATURES[k] ? FEATURES[k][0] : k, FEATURES[k] ? FEATURES[k][1] : null, true, { dep: true })));
+  const featCard = card(t("Özellikler"), null,
+    featKeys.map(k => toggleRow("league.features." + k, FEATURES[k] ? t(FEATURES[k][0]) : k, FEATURES[k] ? t(FEATURES[k][1]) : null, true, { dep: true })));
 
   // Q/W/E/R as keycaps — the colour input sits invisibly on top of each cap
   const keys = h("div", { class: "keys" });
   for (const k of ["Q", "W", "E", "R"]) {
     const path = "league.abilities.colors." + k;
     const id = nid(path);
-    const cap = h("label", { class: "keycap", for: id, title: k + " yeteneği rengi" });
+    const label = t("{k} yeteneği rengi", { k });
+    const cap = h("label", { class: "keycap", for: id, title: label });
     const paint = (rgb) => cap.style.setProperty("--kc", toHex(rgb));
-    const inp = h("input", { type: "color", id, "aria-label": k + " yeteneği rengi" });
+    const inp = h("input", { type: "color", id, "aria-label": label });
     inp.value = toHex(get(path, [255, 255, 255]));
     inp.addEventListener("input", () => { const rgb = fromHex(inp.value); set(path, rgb); preview(rgb); paint(rgb); });
     paint(get(path, [255, 255, 255]));
     cap.append(inp, h("b", null, k), h("span", { class: "bar" }));
     keys.append(cap);
   }
-  const up = swatch("league.abilities.upgrade_color", "Yükseltme rengi", [255, 255, 255]);
-  const abilCard = card("Yetenekler", "Q/W/E/R tuşları yetenek seviyesine göre yanar (oyundaki yetenek çubuğu gibi).",
-    toggleRow("league.abilities.enabled", "Yetenek tuşları", "Açılan yetenekler kendi renginde, seviye arttıkça daha parlak yanar.", true, { dep: true }),
-    row("Tuş renkleri", "Bir tuşa tıklayarak rengini değiştirin.", keys, { dep: true }),
-    row("Yükseltme rengi", "Yetenek puanı harcanabildiğinde gösterilir.", up.el, { dep: true, id: up.id }),
-    sliderRow("league.abilities.unlearned_brightness", "Öğrenilmemiş yetenek parlaklığı", "Henüz öğrenilmemiş yeteneklerin parlaklığı.",
+  const up = swatch("league.abilities.upgrade_color", t("Yükseltme rengi"), [255, 255, 255]);
+  const abilCard = card(t("Yetenekler"), t("Q/W/E/R tuşları yetenek seviyesine göre yanar (oyundaki yetenek çubuğu gibi)."),
+    toggleRow("league.abilities.enabled", t("Yetenek tuşları"), t("Açılan yetenekler kendi renginde, seviye arttıkça daha parlak yanar."), true, { dep: true }),
+    row(t("Tuş renkleri"), t("Bir tuşa tıklayarak rengini değiştirin."), keys, { dep: true }),
+    row(t("Yükseltme rengi"), t("Yetenek puanı harcanabildiğinde gösterilir."), up.el, { dep: true, id: up.id }),
+    sliderRow("league.abilities.unlearned_brightness", t("Öğrenilmemiş yetenek parlaklığı"), t("Henüz öğrenilmemiş yeteneklerin parlaklığı."),
       { min: 0, max: 1, step: 0.01, def: 0, fmt: pct }));
 
-  const thrCard = card("Eşikler ve zamanlama", null,
-    sliderRow("league.thresholds.low_health", "Düşük can", "Can bu oranın altına düşünce uyarı rengi.",
+  const thrCard = card(t("Eşikler ve zamanlama"), null,
+    sliderRow("league.thresholds.low_health", t("Düşük can"), t("Can bu oranın altına düşünce uyarı rengi."),
       { min: 0.05, max: 0.8, step: 0.01, def: 0.35, fmt: pct }),
-    sliderRow("league.thresholds.critical_health", "Kritik can", "Can bu oranın altına düşünce kritik uyarı.",
+    sliderRow("league.thresholds.critical_health", t("Kritik can"), t("Can bu oranın altına düşünce kritik uyarı."),
       { min: 0.02, max: 0.5, step: 0.01, def: 0.15, fmt: pct }),
-    sliderRow("league.thresholds.low_resource", "Düşük mana / enerji", "Kaynak bu oranın altına düşünce uyarı.",
+    sliderRow("league.thresholds.low_resource", t("Düşük mana / enerji"), t("Kaynak bu oranın altına düşünce uyarı."),
       { min: 0.02, max: 0.5, step: 0.01, def: 0.10, fmt: pct }),
-    numberRow("league.gold_target", "Altın hedefi", "Altın çubuğunun dolması için gereken miktar.",
-      { min: 100, max: 20000, step: 100, def: 3000, unit: "altın" }),
-    sliderRow("league.game_base_brightness", "Oyun içi taban parlaklık", "Efektler dışında klavyenin oyun içi parlaklığı.",
+    numberRow("league.gold_target", t("Altın hedefi"), t("Altın çubuğunun dolması için gereken miktar."),
+      { min: 100, max: 20000, step: 100, def: 3000, unit: t("altın") }),
+    sliderRow("league.game_base_brightness", t("Oyun içi taban parlaklık"), t("Efektler dışında klavyenin oyun içi parlaklığı."),
       { min: 0, max: 1, step: 0.01, def: 0.55, fmt: pct }),
-    sliderRow("league.result_seconds", "Maç sonucu süresi", "Zafer veya bozgun efektinin ne kadar süreceği.",
-      { min: 3, max: 60, step: 1, def: 15, fmt: v => v + " sn" }));
+    sliderRow("league.result_seconds", t("Maç sonucu süresi"), t("Zafer veya bozgun efektinin ne kadar süreceği."),
+      { min: 3, max: 60, step: 1, def: 15, fmt: v => t("{n} sn", { n: v }) }));
 
   const colors = get("league.colors", {}) || {};
   const known = new Set();
@@ -1275,32 +2057,180 @@ function buildLeague() {
     return item;
   }));
   for (const [title, map] of COLOR_GROUPS) {
-    const present = Object.fromEntries(Object.entries(map).filter(([k]) => { known.add(k); return k in colors; }));
-    if (Object.keys(present).length) colorBody.append(h("div", { class: "swatch-group" }, h("div", { class: "swatch-title" }, title), grid(present)));
+    const present = Object.fromEntries(Object.entries(map).filter(([k]) => { known.add(k); return k in colors; }).map(([k, v]) => [k, t(v)]));
+    if (Object.keys(present).length) colorBody.append(h("div", { class: "swatch-group" }, h("div", { class: "swatch-title" }, t(title)), grid(present)));
   }
   const unknown = Object.keys(colors).filter(k => !known.has(k) && isRGB(colors[k]));
-  if (unknown.length) colorBody.append(h("div", { class: "swatch-group" }, h("div", { class: "swatch-title" }, "Diğer"), grid(Object.fromEntries(unknown.map(k => [k, k])))));
+  if (unknown.length) colorBody.append(h("div", { class: "swatch-group" }, h("div", { class: "swatch-title" }, t("Diğer")), grid(Object.fromEntries(unknown.map(k => [k, k])))));
   const colorCard = h("div", { class: "group" },
-    h("div", { class: "group-head" }, h("div", null, h("h2", null, "Renkler"), h("p", null, "Bir renge tıklayınca klavye ve farede kısa bir önizleme görünür."))),
+    h("div", { class: "group-head" }, h("div", null, h("h2", null, t("Renkler")), h("p", null, t("Bir renge tıklayınca klavye ve farede kısa bir önizleme görünür.")))),
     colorBody);
 
   return [
-    callout("Sadece Riot'un resmi oyun verisini ve istemciden okumayı kullanır; oyuna hiçbir şey göndermez.", IC.shield),
+    callout(t("Sadece Riot'un resmi oyun verisini ve istemciden okumayı kullanır; oyuna hiçbir şey göndermez."), IC.shield),
     master, ...[featCard, abilCard, thrCard, colorCard].map(c => depCard("league.enabled", c))];
+}
+
+/* ---------- Windows görünümü ---------- */
+/* field names of /api/windows-theme in one place, in case the backend renames them */
+const WT = { supported: "supported", appsDark: "apps_dark", systemDark: "system_dark", transparency: "transparency", accent: "accent",
+  accentAuto: "accent_auto", accentTaskbar: "accent_on_taskbar", accentTaskbarAvail: "accent_on_taskbar_available",
+  accentTitlebars: "accent_on_titlebars", palette: "accent_palette", wallpaper: "wallpaper", fits: "fits", hasBackup: "has_backup" };
+const ACCENT_PRESETS = [
+  [0, 120, 212], [0, 99, 177], [142, 140, 216], [135, 100, 184], [194, 57, 179], [227, 0, 140],
+  [232, 17, 35], [247, 99, 12], [255, 185, 0], [16, 137, 62], [0, 153, 188], [45, 125, 154], [104, 118, 138],
+];
+let themeTimer = null, themePending = {};
+const themeUI = {}; // live elements refreshed from the server's returned state (no page rebuild while picking colours)
+function paletteChips(pal) {
+  return (Array.isArray(pal) ? pal : []).filter(isRGB).map(c => h("span", { class: "shade", style: "--c:" + toHex(c), title: toHex(c).toUpperCase() }));
+}
+function applyThemeState(st) {
+  if (!okTheme(st)) return;
+  DATA.theme = st;
+  const g = k => st[WT[k]];
+  if (themeUI.taskbar) {
+    const avail = g("accentTaskbarAvail") !== false;
+    themeUI.taskbar.disabled = !avail;
+    themeUI.taskbar.checked = !!g("accentTaskbar") && avail;
+    themeUI.taskbarRow.classList.toggle("unavail", !avail);
+    themeUI.taskbarHint.hidden = avail;
+  }
+  if (themeUI.palette) themeUI.palette.replaceChildren(...paletteChips(g("palette")));
+  if (themeUI.auto) { themeUI.auto.checked = !!g("accentAuto"); themeUI.paintAuto(); }
+  if (themeUI.restoreCard) themeUI.restoreCard.hidden = !g("hasBackup");
+}
+function queueTheme(partial) {
+  Object.assign(themePending, partial);
+  clearTimeout(themeTimer);
+  showSaving(true);
+  themeTimer = setTimeout(async () => {
+    const body = themePending; themePending = {};
+    try {
+      const r = await api("PUT", "/api/windows-theme", body);
+      if (!r || r.ok === false) toast("err", t("Windows ayarı uygulanamadı") + (r && r.error ? ": " + tl(r.error) : ""), 5000);
+      else { okOnce(t("Windows'a uygulandı")); applyThemeState(r.state); }
+    } catch { toast("err", t("Windows ayarı uygulanamadı: bağlantı yok"), 5000); }
+    finally { showSaving(false); }
+  }, 280);
+}
+async function reloadTheme() {
+  DATA.theme = okTheme(await tryGet("/api/windows-theme"));
+  rebuildPage("windows");
+}
+function buildWindows() {
+  const T = DATA.theme;
+  if (!T) return [emptyState(ICONS.windows, t("Windows ayarlarına ulaşılamadı"),
+    t("Bu sayfa uygulamanın yeni sürümüyle gelir. RGB Sync güncel ve açıksa birkaç saniye sonra tekrar deneyin."),
+    btn(t("Tekrar dene"), () => reloadTheme(), { icon: IC.refresh, cls: "sm ghost" }))];
+  const g = k => T[WT[k]];
+  if (g("supported") === false) return [emptyState(ICONS.windows, t("Bu Windows sürümü desteklenmiyor"),
+    t("Tema ayarları bu bilgisayarda değiştirilemiyor. Işıklar yine de Windows vurgu rengini izler."))];
+  const put = (k, v) => { T[WT[k]] = v; queueTheme({ [WT[k]]: v }); };
+  const dl = [{ value: "dark", label: t("Koyu") }, { value: "light", label: t("Açık") }];
+
+  const themeCard = card(t("Tema"), null,
+    row(t("Uygulamalar"), t("Pencereler ve uygulamalar için koyu veya açık görünüm."),
+      segLocal("wt-apps", dl, g("appsDark") ? "dark" : "light", v => put("appsDark", v === "dark"), "wtAppsLbl"), { labelId: "wtAppsLbl" }),
+    row(t("Windows"), t("Görev çubuğu, Başlat menüsü ve bildirimler."),
+      segLocal("wt-sys", dl, g("systemDark") ? "dark" : "light", v => put("systemDark", v === "dark"), "wtSysLbl"), { labelId: "wtSysLbl" }),
+    (() => { const id = nid("wt-tr"); return row(t("Saydamlık efektleri"), t("Pencere ve menülerde yarı saydam arka plan."),
+      switchEl(g("transparency"), v => put("transparency", v), id), { id }); })());
+
+  // accent colour: presets + custom picker, or automatic from the wallpaper
+  const cur = isRGB(g("accent")) ? g("accent") : typeof g("accent") === "string" && /^#[0-9a-f]{6}$/i.test(g("accent")) ? fromHex(g("accent")) : [0, 120, 212];
+  const picker = h("input", { type: "color", id: nid("wt-accent"), "aria-label": t("Özel vurgu rengi") });
+  picker.value = toHex(cur);
+  const presets = h("div", { class: "presets", role: "group", "aria-label": t("Hazır renkler") });
+  const mark = hex => presets.querySelectorAll(".preset").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.hex === hex)));
+  const pickAccent = rgb => {
+    // setting a colour turns automatic mode off on the backend; mirror that right away
+    if (g("accentAuto")) { T[WT.accentAuto] = false; themeUI.auto.checked = false; themeUI.paintAuto(); }
+    put("accent", rgb);
+  };
+  for (const rgb of ACCENT_PRESETS) {
+    const hex = toHex(rgb);
+    presets.append(h("button", { type: "button", class: "preset", "data-hex": hex, style: "--c:" + hex, title: hex.toUpperCase(), "aria-label": hex.toUpperCase(), "aria-pressed": "false",
+      onclick: () => { picker.value = hex; mark(hex); pickAccent(rgb); } }));
+  }
+  presets.append(h("span", { class: "swatch custom", title: t("Özel renk") }, picker));
+  picker.addEventListener("input", () => { mark(picker.value); pickAccent(fromHex(picker.value)); });
+  mark(toHex(cur));
+  themeUI.palette = h("div", { class: "shades", title: t("Windows'un bu renkten türettiği tonlar") }, paletteChips(g("palette")));
+  const colorRow = row(t("Renk"), t("Hazır renklerden birini seçin ya da kendi renginizi belirleyin. Altındaki şerit, Windows'un bu renkten türettiği tonlardır."),
+    [presets, themeUI.palette], { stack: true, cls: "accent-row" });
+  const autoId = nid("wt-auto");
+  themeUI.auto = switchEl(g("accentAuto"), v => { put("accentAuto", v); themeUI.paintAuto(); }, autoId, autoId + "-hint");
+  themeUI.paintAuto = () => colorRow.classList.toggle("muted", !!themeUI.auto.checked);
+
+  const tbId = nid("wt-tb");
+  themeUI.taskbar = switchEl(g("accentTaskbar"), v => put("accentTaskbar", v), tbId, tbId + "-note");
+  themeUI.taskbarHint = h("span", { class: "row-hint", id: tbId + "-note" }, t("Windows koyu moddayken kullanılabilir."));
+  themeUI.taskbarRow = h("div", { class: "row" },
+    h("div", { class: "row-text" }, h("label", { class: "row-label", for: tbId }, t("Başlat ve görev çubuğunda göster")), themeUI.taskbarHint),
+    h("div", { class: "row-ctrl" }, themeUI.taskbar));
+
+  const accentCard = card(t("Vurgu rengi"), null,
+    row(t("Duvar kâğıdından otomatik seç"), t("Windows vurgu rengini duvar kâğıdınızdan seçer; yeni renk bir sonraki duvar kâğıdı değişikliğinde hesaplanır."),
+      themeUI.auto, { id: autoId }),
+    colorRow,
+    themeUI.taskbarRow,
+    (() => { const id = nid("wt-title"); return row(t("Başlık çubuklarında ve pencere kenarlarında göster"), null, switchEl(g("accentTitlebars"), v => put("accentTitlebars", v), id), { id }); })());
+
+  const out = [callout(t("Işıklar Windows vurgu rengini izler: burada vurgu rengini değiştirdiğinizde klavye ve fare de bu renge geçer."), IC.palette), themeCard, accentCard];
+
+  const wp = g("wallpaper");
+  if (wp && typeof wp === "object") {
+    const file = String(wp.path || "").split(/[\\/]/).pop() || t("Bilinmiyor");
+    const fits = Array.isArray(g("fits")) && g("fits").length ? g("fits") : ["fill", "fit", "stretch", "tile", "center", "span"];
+    const fitNames = { fill: t("Doldur"), fit: t("Sığdır"), stretch: t("Uzat"), tile: t("Döşe"), center: t("Ortala"), span: t("Yay") };
+    const fid = nid("wt-fit");
+    const sel = h("select", { id: fid, class: "fit-select" }, fits.map(f => h("option", { value: f }, fitNames[f] || f)));
+    if (wp.fit && !fits.includes(wp.fit)) sel.append(h("option", { value: wp.fit }, wp.fit));
+    sel.value = wp.fit || fits[0];
+    sel.addEventListener("change", () => { wp.fit = sel.value; queueTheme({ [WT.wallpaper]: { fit: sel.value } }); });
+    out.push(card(t("Duvar kâğıdı"), null,
+      row(t("Şu anki resim"), null, h("span", { class: "file", title: wp.path || "" }, file)),
+      row(t("Yerleşim"), t("Resmin ekrana nasıl yerleşeceği."), sel, { id: fid })));
+  }
+  themeUI.restoreCard = card(null, null,
+    row(t("Orijinal ayarlara dön"), t("RGB Sync'in değişiklik yapmadan önce kaydettiği Windows ayarlarınızı geri yükler."),
+      btn(t("Geri yükle"), async e => {
+        const b = e.currentTarget; b.disabled = true;
+        try {
+          const r = await api("POST", "/api/windows-theme/restore");
+          if (!r || r.ok === false) toast("err", t("Geri yüklenemedi") + (r && r.error ? ": " + tl(r.error) : ""), 5000);
+          else if (r.restored === false) toast("err", t("Geri yüklenecek kayıtlı ayar yok"), 4000);
+          else {
+            okOnce(t("Orijinal ayarlar geri yüklendi"));
+            if (okTheme(r.state)) { DATA.theme = r.state; rebuildPage("windows"); } else await reloadTheme();
+          }
+        } catch { toast("err", t("Geri yüklenemedi: bağlantı yok"), 5000); }
+        finally { b.disabled = false; }
+      }, { icon: IC.undo, cls: "sm" })));
+  out.push(themeUI.restoreCard);
+  applyThemeState(T); // initial disabled / hidden states
+  return out;
 }
 
 /* ---------- Hakkında ---------- */
 function buildAbout() {
+  const gh = h("a", { class: "btn sm", href: GITHUB_URL, target: "_blank", rel: "noopener noreferrer", html: IC.github + "<span>" + esc(t("GitHub'da aç")) + "</span>" });
   return [
     h("div", { class: "about" },
       h("div", { class: "mark", "aria-hidden": "true" }),
       h("div", null,
         h("h2", null, "RGB Sync"),
-        h("p", null, "Klavye ve fare ışıklarını League of Legends olaylarına, masaüstü tema rengine ve ekrandaki görüntüye göre senkronize eder."),
-        h("p", { style: "margin-top:8px;color:var(--text-3);font-size:12.5px", id: "aboutVer" }, "Sürüm –"))),
-    card("Dosyalar", null,
-      row("Ayar dosyası", "Bu sayfadaki tüm ayarlar uygulama klasöründeki config.json dosyasına kaydedilir ve yaklaşık 1 saniye içinde uygulanır.", h("code", null, "rgbsync\\config.json")),
-      row("Gizlilik", "Ayarlar yalnızca bu bilgisayarda kalır; arayüz sadece yerel uygulamayla konuşur.", h("code", null, "127.0.0.1"))),
+        h("p", null, t("Klavye, fare ve diğer RGB cihazlarınızın ışıklarını oyunlara, müziğe, ekrana ve Windows tema rengine göre senkronize eder.")),
+        h("p", { class: "about-ver", id: "aboutVer" }, t("Sürüm {v}", { v: lastStatus && lastStatus.version ? lastStatus.version : "–" })))),
+    card(t("Proje"), null,
+      row(t("Açık kaynak"), t("Kaynak kodu, hata bildirimleri ve yeni cihaz/oyun istekleri GitHub'da."), gh),
+      row(t("Lisans"), t("Özgürce kullanabilir, değiştirebilir ve paylaşabilirsiniz."), h("code", null, LICENSE))),
+    card(t("Adil oyun ve gizlilik"), null,
+      row(t("Adil oyun"), t("Yalnızca oyunların resmi veri bağlantıları kullanılır. Oyun belleği okunmaz, oyuna girdi gönderilmez, hiçbir şey otomatikleştirilmez; bu yüzden hile koruma sistemleriyle çakışmaz."), null),
+      row(t("Gizlilik"), t("Ayarlar yalnızca bu bilgisayarda kalır. Arayüz sadece yerel uygulamayla konuşur; internete veri gönderilmez."), h("code", null, "127.0.0.1")),
+      row(t("Ayar dosyası"), t("Bu sayfadaki tüm ayarlar config.json dosyasına kaydedilir ve yaklaşık 1 saniye içinde uygulanır."), h("code", null, "config.json"))),
+    card(t("Dil"), null, langRow()),
   ];
 }
 
@@ -1318,27 +2248,48 @@ function syncDeps() {
 
 /* ================= Navigation ================= */
 const nav = $("#nav"), pagesEl = $("#pages"), mainEl = $("#main");
+let currentPage = "genel";
+const pageFromHash = () => (location.hash || "").slice(1).split(/[&!?]/)[0];
 function go(id, focus) {
   const p = PAGES.find(x => x.id === id) || PAGES[0];
+  currentPage = p.id;
   for (const b of nav.querySelectorAll("button")) {
     if (b.dataset.id === p.id) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
   }
   for (const s of pagesEl.querySelectorAll("section")) s.classList.toggle("active", s.dataset.page === p.id);
   $("#pageTitle").textContent = p.title;
   $("#pageDesc").textContent = p.desc;
+  document.title = p.title + " · RGB Sync";
   mainEl.scrollTop = 0;
-  if (location.hash !== "#" + p.id) history.replaceState(null, "", "#" + p.id);
+  const want = "#" + p.id + (MOCK && !location.protocol.startsWith("file") ? "&mock" : "");
+  if (location.hash !== want) history.replaceState(null, "", want);
   if (focus) nav.querySelector(`[data-id="${p.id}"]`).focus();
+  // refresh live lists when their page opens
+  if (p.id === "cihazlar" || p.id === "oled") reloadDevices();
+  if (p.id === "oyunlar") reloadGames();
 }
-let lastGroup = null;
-for (const p of PAGES) {
-  if (p.group !== lastGroup) {
-    if (lastGroup) nav.append(h("div", { class: "nav-sep", "aria-hidden": "true" }));
-    nav.append(h("div", { class: "nav-group", "aria-hidden": "true" }, p.group));
-    lastGroup = p.group;
+function rebuildPage(id) {
+  const sec = pagesEl.querySelector(`section[data-page="${id}"]`);
+  const p = PAGES.find(x => x.id === id);
+  if (!sec || !p) return;
+  const y = mainEl.scrollTop;
+  sec.replaceChildren(...p.build().filter(Boolean));
+  syncDeps();
+  if (id === currentPage) mainEl.scrollTop = y;
+}
+function buildNav() {
+  nav.replaceChildren();
+  nav.setAttribute("aria-label", t("Bölümler"));
+  let lastGroup = null;
+  for (const p of PAGES) {
+    if (p.group !== lastGroup) {
+      if (lastGroup) nav.append(h("div", { class: "nav-sep", "aria-hidden": "true" }));
+      nav.append(h("div", { class: "nav-group", "aria-hidden": "true" }, p.group));
+      lastGroup = p.group;
+    }
+    nav.append(h("button", { type: "button", "data-id": p.id, title: p.title, onclick: () => go(p.id),
+      html: ICONS[p.id] + `<span class="nav-label">${esc(p.title)}</span>` }));
   }
-  nav.append(h("button", { type: "button", "data-id": p.id, title: p.title, onclick: () => go(p.id),
-    html: ICONS[p.id] + `<span class="nav-label">${p.title}</span>` }));
 }
 nav.addEventListener("keydown", e => {
   const btns = [...nav.querySelectorAll("button")]; const i = btns.indexOf(document.activeElement);
@@ -1353,7 +2304,16 @@ nav.addEventListener("keydown", e => {
 mainEl.addEventListener("scroll", () => mainEl.classList.toggle("scrolled", mainEl.scrollTop > 4), { passive: true });
 
 /* ================= Status polling ================= */
-const LABELS = { tema: "Tema rengi", ekran: "Ekran senkronu", muzik: "Müzik", onizleme: "Önizleme", oyunda: "Oyunda", baslatiliyor: "Başlatılıyor" };
+const LABELS = () => ({ tema: t("Tema rengi"), ekran: t("Ekran senkronu"), muzik: t("Müzik"), onizleme: t("Önizleme"),
+  oyunda: t("Oyunda"), baslatiliyor: t("Başlatılıyor"), lol: "League of Legends", league: "League of Legends" });
+let lastStatus = null;
+function statusLabel(raw) {
+  const L = LABELS();
+  if (L[raw]) return L[raw];
+  const g = DATA.games && DATA.games.games.find(x => x.id === raw);
+  if (g) return g.name;
+  return raw.charAt(0).toLocaleUpperCase(locale()) + raw.slice(1);
+}
 function liveColor(st) {
   for (const k of ["color", "rgb", "theme_color", "theme"]) if (isRGB(st[k])) return toHex(st[k]);
   return null;
@@ -1367,17 +2327,17 @@ function setStatus(st) {
   if (!st) {
     if (hero) {
       hero.className = "hero offline";
-      statusEls.eyebrow.textContent = "Bağlantı yok";
-      statusEls.label.textContent = "Uygulamaya ulaşılamıyor";
-      statusEls.sub.replaceChildren(h("span", null, "RGB Sync kapalı olabilir. Birkaç saniyede bir yeniden deneniyor…"));
+      statusEls.eyebrow.textContent = t("Bağlantı yok");
+      statusEls.label.textContent = t("Uygulamaya ulaşılamıyor");
+      statusEls.sub.replaceChildren(h("span", null, t("RGB Sync kapalı olabilir. Birkaç saniyede bir yeniden deneniyor…")));
       statusEls.fps.textContent = "–"; statusEls.kb.textContent = "–"; statusEls.ms.textContent = "–"; statusEls.oled.textContent = "–";
     }
-    connDot.className = "dot off"; connTitle.textContent = "bağlantı yok"; connSub.textContent = "yeniden deneniyor…";
-    $("#conn").title = "Bağlantı yok";
+    connDot.className = "dot off"; connTitle.textContent = t("bağlantı yok"); connSub.textContent = t("yeniden deneniyor…");
+    $("#conn").title = t("Bağlantı yok");
     return;
   }
   const raw = st.label || "–";
-  const label = LABELS[raw] || (raw.charAt(0).toLocaleUpperCase("tr-TR") + raw.slice(1));
+  const label = statusLabel(raw);
   const phase = st.league_phase && st.league_phase !== "None" ? st.league_phase : null;
   const hasOled = typeof st.oled === "string" && st.oled.trim() !== "";
   const live = liveColor(st);
@@ -1396,29 +2356,37 @@ function setStatus(st) {
     }
     hero.style.setProperty("--kb", kb);
     hero.style.setProperty("--glow", kb);
-    statusEls.eyebrow.textContent = "Şu anki ışık durumu";
+    statusEls.eyebrow.textContent = t("Şu anki ışık durumu");
     statusEls.label.textContent = label;
     const sub = [];
-    if (phase) sub.push(h("span", { html: IC.game + "<span></span>" }));
-    if (phase) sub[sub.length - 1].lastChild.textContent = "LoL: " + phase;
+    if (phase) { const s = h("span", { html: IC.game + "<span></span>" }); s.lastChild.textContent = "LoL: " + phase; sub.push(s); }
     if (hasOled) { const s = h("span", { html: IC.screen + "<span></span>" }); s.lastChild.textContent = "OLED: " + st.oled; sub.push(s); }
-    if (!sub.length) sub.push(h("span", null, live ? "Canlı renk" : "Önizleme temsilidir"));
+    if (!sub.length) sub.push(h("span", null, live ? t("Canlı renk") : t("Önizleme temsilidir")));
     statusEls.sub.replaceChildren(...sub);
     statusEls.fps.replaceChildren(typeof st.fps === "number" ? nf(st.fps, 0) : "–", h("small", null, "FPS"));
-    setDot(statusEls.kb, st.keyboard, st.keyboard ? "Bağlı" : "Bağlı değil");
-    setDot(statusEls.ms, st.mouse, st.mouse ? "Bağlı" : "Bağlı değil");
-    statusEls.oled.textContent = hasOled ? st.oled : (get("oled.enabled", true) ? "–" : "Kapalı");
+    setDot(statusEls.kb, st.keyboard, st.keyboard ? t("Bağlı") : t("Bağlı değil"));
+    setDot(statusEls.ms, st.mouse, st.mouse ? t("Bağlı") : t("Bağlı değil"));
+    statusEls.oled.textContent = hasOled ? st.oled : (get("oled.enabled", true) ? "–" : t("Kapalı"));
     statusEls.oled.title = hasOled ? st.oled : "";
+  }
+  if (statusEls.lolState && statusEls.lolState.isConnected) {
+    statusEls.lolState.replaceWith(statusEls.lolState = phase ? stateEl("on", phase) : stateEl("idle", get("league.enabled", true) ? t("Oyun kapalı") : t("Kapalı")));
   }
   const both = st.keyboard && st.mouse, any = st.keyboard || st.mouse;
   connDot.className = "dot " + (both ? "on" : any ? "wait" : "off");
   connTitle.textContent = label;
-  connSub.textContent = (typeof st.fps === "number" ? nf(st.fps, 0) + " FPS · " : "") + (both ? "Klavye + fare" : st.keyboard ? "Yalnız klavye" : st.mouse ? "Yalnız fare" : "Cihaz yok");
-  $("#conn").title = "Durum: " + label + " — " + connSub.textContent;
-  const v = $("#aboutVer"); if (v && st.version) v.textContent = "Sürüm " + st.version;
+  connSub.textContent = (typeof st.fps === "number" ? nf(st.fps, 0) + " FPS · " : "") + (both ? t("Klavye + fare") : st.keyboard ? t("Yalnız klavye") : st.mouse ? t("Yalnız fare") : t("Cihaz yok"));
+  $("#conn").title = t("Durum: {label} — {sub}", { label, sub: connSub.textContent });
+  const v = $("#aboutVer"); if (v && st.version) v.textContent = t("Sürüm {v}", { v: st.version });
 }
+let pollN = 0;
 async function poll() {
-  try { setStatus(await api("GET", "/api/status")); } catch { setStatus(null); }
+  try { lastStatus = await api("GET", "/api/status"); setStatus(lastStatus); } catch { lastStatus = null; setStatus(null); }
+  // keep game status fresh while the Games page is open (in place, no rebuild)
+  if (++pollN % 3 === 0 && currentPage === "oyunlar" && DATA.games) {
+    const G = okGames(await tryGet("/api/games"));
+    if (G) { DATA.games = G; updateGameStatus(G); }
+  }
   setTimeout(poll, 1500);
 }
 
@@ -1427,20 +2395,38 @@ function fillDefaults(key, defs) {
   if (!cfg[key] || typeof cfg[key] !== "object") cfg[key] = {};
   for (const [k, v] of Object.entries(defs)) if (!(k in cfg[key])) cfg[key][k] = Array.isArray(v) ? v.slice() : v;
 }
+function staticTexts() {
+  document.documentElement.lang = LANG;
+  $(".brand-sub").textContent = t("RGB ışık senkronu");
+  $("#conn").title = t("Bağlantı durumu");
+}
+function render(pageId) {
+  LANG = resolveLang();
+  definePages();
+  staticTexts();
+  buildNav();
+  deps.length = 0;
+  statusEls = {};
+  pagesEl.replaceChildren(...PAGES.map(p => h("section", { "data-page": p.id, "aria-labelledby": "pageTitle" }, p.build().filter(Boolean))));
+  syncDeps();
+  go(pageId || pageFromHash() || "genel");
+  if (lastStatus) setStatus(lastStatus);
+}
 async function boot() {
   try {
     cfg = await api("GET", "/api/config");
-    if (!cfg || typeof cfg !== "object") throw new Error("geçersiz yanıt");
+    if (!cfg || typeof cfg !== "object") throw new Error("invalid");
   } catch (e) {
+    LANG = (navigator.language || "en").toLowerCase().startsWith("tr") ? "tr" : "en";
     pagesEl.replaceChildren(h("div", { class: "empty" },
       h("div", { class: "empty-ico", html: IC.plug }),
-      h("h3", null, "Ayarlar yüklenemedi"),
-      h("p", null, "RGB Sync uygulaması çalışıyor mu? Uygulama açıksa birkaç saniye sonra tekrar deneyin."),
+      h("h3", null, t("Ayarlar yüklenemedi")),
+      h("p", null, t("RGB Sync uygulaması çalışıyor mu? Uygulama açıksa birkaç saniye sonra tekrar deneyin.")),
       h("button", { class: "btn primary", type: "button", onclick: () => {
-        pagesEl.replaceChildren(h("div", { class: "skeleton", role: "status", "aria-label": "Ayarlar yükleniyor" },
+        pagesEl.replaceChildren(h("div", { class: "skeleton", role: "status" },
           h("div", { class: "sk", style: "height:200px" }), h("div", { class: "sk", style: "height:150px" })));
         boot();
-      } }, "Tekrar dene")));
+      } }, t("Tekrar dene"))));
     return;
   }
   // fill missing sections with defaults (written on the next save)
@@ -1448,11 +2434,356 @@ async function boot() {
   fillDefaults("oled", OLED_DEFAULTS);
   fillDefaults("bridge", BRIDGE_DEFAULTS);
   fillDefaults("coucou", COUCOU_DEFAULTS);
-  deps.length = 0;
-  pagesEl.replaceChildren(...PAGES.map(p => h("section", { "data-page": p.id, "aria-labelledby": "pageTitle" }, p.build())));
-  syncDeps();
-  go((location.hash || "").slice(1) || "genel");
+  // optional routes: each may be missing on older backends -> null -> empty state
+  const [d, g, th] = await Promise.all([tryGet("/api/devices"), tryGet("/api/games"), tryGet("/api/windows-theme")]);
+  DATA.devices = okDevices(d); DATA.games = okGames(g); DATA.theme = okTheme(th); ensureGameDefaults(DATA.games);
+  render();
 }
+
+/* ================= English ================= */
+Object.assign(DICT.en, {
+  "{n} bölge#1": "1 zone", "{n} cihaz#1": "1 device", "RGB'si olmayan {n} cihaz gizlendi#1": "1 device without RGB hidden",
+  "{n} cihaz takılı, {c} tanesi aktif#1": "1 device plugged in, {c} active",
+  "Aktif · {p}": "Active · {p}",
+  "Ayarlar": "Settings",
+  "Az mermi": "Low ammo",
+  "Az mermi eşiği": "Low-ammo threshold",
+  "Başarım": "Advancement",
+  "Bekleniyor": "Waiting",
+  "Bomba": "Bomb",
+  "Boş bırakılırsa otomatik bulunur.": "Found automatically when left empty.",
+  "Boş bırakılırsa varsayılan Elite Dangerous günlük klasörü kullanılır.": "Uses the default Elite Dangerous journal folder when left empty.",
+  "Bu Windows sürümü desteklenmiyor": "This version of Windows isn't supported",
+  "Can": "Health",
+  "Dama bayrağı": "Checkered flag",
+  "Demolition": "Demolition",
+  "Demolitionlar": "Demolitions",
+  "Desteklenen oyunlarda can, mermi, hız veya vites gibi bilgileri ekranda gösterir.": "Shows things like health, ammo, speed or gear on the screen in supported games.",
+  "Devir bu orana ulaşınca vites ışıkları yanar.": "The shift lights come on when the revs reach this point.",
+  "Devir çubuğu": "Rev bar",
+  "Dinlenen adres": "Listen address",
+  "Duman": "Smoke",
+  "ENG (motorlar)": "ENG (engines)",
+  "Efektler": "Effects",
+  "En yüksek hız": "Top speed",
+  "Eşyalar": "Items",
+  "FSD sıçraması": "FSD jump",
+  "Fare göstergeleri": "Mouse indicators",
+  "Flaş bombası": "Flashbang",
+  "Fren": "Brake",
+  "Gaz": "Throttle",
+  "Gaz ve fren": "Throttle and brake",
+  "Gece": "Night",
+  "Gelişmiş": "Advanced",
+  "Geri yüklenecek kayıtlı ayar yok": "There are no saved settings to restore",
+  "Goller": "Goals",
+  "Gövde sağlamlığı": "Hull integrity",
+  "Gündüz": "Day",
+  "Gündüz ve gece": "Day and night",
+  "Günlük dosyaları": "Log files",
+  "Günlük klasörü": "Journal folder",
+  "Güvenlik aracı": "Safety car",
+  "Güç dağılımı (SYS/ENG/WEP)": "Power distribution (SYS/ENG/WEP)",
+  "Hata": "Error",
+  "Hazır renklerden birini seçin ya da kendi renginizi belirleyin. Altındaki şerit, Windows'un bu renkten türettiği tonlardır.": "Pick a preset or choose your own color. The strip below shows the shades Windows derives from it.",
+  "Hedef": "Goal",
+  "Her satıra bir latest.log yolu. Boş bırakılırsa bilinen başlatıcılar aranır.": "One latest.log path per line. When empty, known launchers are searched.",
+  "Hız": "Speed",
+  "Hız çubuğunun dolduğu hız.": "The speed at which the speed bar is full.",
+  "Isı": "Heat",
+  "Kablosuz alıcı": "Wireless receiver",
+  "Kafadan vuruş": "Headshot",
+  "Kalkanlar": "Shields",
+  "Lastik kayması": "Tire slip",
+  "Logitech G HUB açık olsun.": "Keep Logitech G HUB running.",
+  "Markaların kendi programları yerine her şeyi OpenRGB üzerinden kontrol eder. Bir marka programıyla sorun yaşarsanız deneyin.": "Controls everything through OpenRGB instead of each brand's own software. Try it if a brand's app gives you trouble.",
+  "Mermi": "Ammo",
+  "Meydan okuma": "Challenge",
+  "Olay süresi": "Event duration",
+  "OpenRGB'yi açın ve SDK Server sekmesinden sunucuyu başlatın. Diğer yolların desteklemediği çoğu cihaz bu yolla çalışır.": "Open OpenRGB and start the server from the SDK Server tab. Most devices the other connections don't support work this way.",
+  "Oyun açık": "Game running",
+  "Oyun açıkken efektlerin altındaki renk.": "The color under the effects while the game is running.",
+  "Oyun ekranı": "Game screen",
+  "Oyun klasörü": "Game folder",
+  "Oyuna katılma": "Joining",
+  "Oyuncu adı": "Player name",
+  "Oyunun saniyede kaç veri paketi göndereceği.": "How many data packets the game sends per second.",
+  "Oyunun veri gönderdiği port. Başka bir program (ör. SimHub) aynı portu kullanıyorsa değiştirin.": "The port the game sends data to. Change it if another program (e.g. SimHub) uses the same port.",
+  "Paket hızı": "Packet rate",
+  "Para": "Money",
+  "Pit hız sınırlayıcı": "Pit limiter",
+  "RGB yok": "No RGB",
+  "RGB'si olmayan {n} cihaz gizlendi": "{n} devices without RGB hidden",
+  "Rakip golü": "Opponent goal",
+  "SYS (sistemler)": "SYS (systems)",
+  "Silahlar açık": "Hardpoints deployed",
+  "Skor": "Score",
+  "Son veri: {t}": "Last data: {t}",
+  "Start ışıkları": "Start lights",
+  "Sunucuda yalnızca kendi olaylarınıza tepki vermek için.": "So the lights react only to your own events on a server.",
+  "Süpersonik": "Supersonic",
+  "Taban parlaklık": "Base brightness",
+  "Taban rengi": "Base color",
+  "Takılı cihazlar": "Plugged-in devices",
+  "Telemetri başka bir bilgisayardan geliyorsa 0.0.0.0 yazın.": "Enter 0.0.0.0 if the telemetry comes from another computer.",
+  "Tema ayarları bu bilgisayarda değiştirilemiyor. Işıklar yine de Windows vurgu rengini izler.": "Theme settings can't be changed on this computer. The lights still follow the Windows accent color.",
+  "Teröristler": "Terrorists",
+  "Terörle Mücadele": "Counter-Terrorists",
+  "Top": "Ball",
+  "Top hızı": "Ball speed",
+  "Tüm cihazları OpenRGB ile sür": "Drive everything through OpenRGB",
+  "Uzatma": "Overtime",
+  "Veri geliyor": "Receiving data",
+  "Vites değişiminde parlama": "Flash on gear change",
+  "Vites uyarısı": "Shift warning",
+  "WEP (silahlar)": "WEP (weapons)",
+  "Windows koyu moddayken kullanılabilir.": "Available when Windows is in dark mode.",
+  "Windows vurgu rengini duvar kâğıdınızdan seçer; yeni renk bir sonraki duvar kâğıdı değişikliğinde hesaplanır.": "Windows picks the accent color from your wallpaper; the new color is worked out the next time the wallpaper changes.",
+  "Windows'un bu renkten türettiği tonlar": "Shades Windows derives from this color",
+  "Yanma": "Burning",
+  "Yazılım gerekli": "Needs software",
+  "Yetenek": "Ability",
+  "Yetenek seviyeleri": "Ability levels",
+  "Yetersiz mana": "Not enough mana",
+  "Zırh": "Armor",
+  "iCUE açık olsun ve iCUE SDK dosyasını (iCUESDK.x64_2019.dll) uygulamanın yanına koyun.": "Keep iCUE running and put the iCUE SDK file (iCUESDK.x64_2019.dll) next to the app.",
+  "km/s": "km/h",
+  "sn": "s",
+  "{n} cihaz takılı, {c} tanesi aktif": "{n} devices plugged in, {c} active",
+  "{n} dk önce": "{n} min ago",
+  "{n} sa önce": "{n} h ago",
+  "{n} sn önce": "{n} s ago",
+  "Çatışma": "Combat",
+  "Öldürmeler": "Kills",
+  "Ölüm": "Death",
+  "Ölüm veya başarım efektinin ne kadar süreceği.": "How long the death or advancement effect lasts.",
+  "İniş takımı": "Landing gear",
+  "Şarjör bu oranın altına inince mermi çubuğu kırmızıya döner.": "The ammo bar turns red when the magazine drops below this level.",
+  "Altın hedefi": "Gold target",
+  "Altın çubuğunun dolması için gereken miktar.": "How much gold fills the gold bar.",
+  "Efektler dışında klavyenin oyun içi parlaklığı.": "In-game keyboard brightness outside of effects.",
+  "altın": "gold",
+  "Devir ışıkları": "Rev lights",
+  "Vites ışıkları": "Shift lights",
+  "Raunt sonucu": "Round result",
+  "Maç sonucu": "Match result",
+  "Olaylar": "Events",
+  "Renkler": "Colors",
+  "Öldürme": "Kill",
+  "Ölü": "Dead",
+  "Altın": "Gold",
+  // shell & common
+  "Genel": "General", "Işık": "Lighting", "Cihazlar": "Devices", "Oyunlar": "Games", "Sistem": "System", "Uygulama": "App",
+  "Hakkında": "About", "Ekran senkronu": "Screen sync", "Müzik": "Music", "OLED ekran": "OLED screen", "Fare": "Mouse",
+  "Windows görünümü": "Windows appearance", "Bölümler": "Sections", "RGB ışık senkronu": "RGB lighting sync",
+  "Bağlantı durumu": "Connection status", "Kaydediliyor…": "Saving…", "Kaydedildi": "Saved", "Kaydedilemedi": "Couldn't save",
+  "Kaydedilemedi: bağlantı yok": "Couldn't save: no connection", "Tekrar dene": "Try again", "Yenile": "Refresh",
+  "Otomatik": "Automatic", "Kapalı": "Off", "Açık": "Light", "Aktif": "Active", "Bağlı": "Connected", "Bağlı değil": "Not connected",
+  "Bilinmiyor": "Unknown", "Diğer": "Other", "Renk": "Color", "Mod": "Mode", "Parlaklık": "Brightness", "Tema rengi": "Theme color",
+  "Özel renk": "Custom color", "Klavye": "Keyboard", "Saat": "Clock", "Boşta": "Idle",
+  "Ayarlar yüklenemedi": "Couldn't load settings",
+  "RGB Sync uygulaması çalışıyor mu? Uygulama açıksa birkaç saniye sonra tekrar deneyin.": "Is RGB Sync running? If it is, try again in a few seconds.",
+  // page descriptions
+  "Canlı durum ve temel ışık ayarları.": "Live status and basic lighting settings.",
+  "Klavye ve fare ekrandaki renkleri takip etsin.": "Let your keyboard and mouse follow the colors on screen.",
+  "Işıklar çalan müziğe göre hareket etsin.": "Make the lights move with whatever is playing.",
+  "Bulunan klavye, fare ve diğer RGB cihazları.": "Keyboards, mice and other RGB gear that RGB Sync found.",
+  "Klavyedeki küçük ekranda ne görüneceği.": "What shows up on your keyboard's little screen.",
+  "Fare üzerindeki ışık bölgelerini eşleştirin.": "Match up the lighting zones on your mouse.",
+  "Işıkların tepki verdiği oyunlar.": "Games your lights react to.",
+  "Oyun içi ve istemci olaylarına göre ışık efektleri.": "Lighting effects for in-game and client events.",
+  "Koyu veya açık tema, vurgu rengi ve saydamlık.": "Dark or light mode, accent color and transparency.",
+  "Sürüm, lisans, gizlilik ve dil.": "Version, license, privacy and language.",
+  // Genel
+  "Canlı durum": "Live status", "Şu anki ışık durumu": "Current lighting", "Yenileme": "Refresh rate",
+  "Özel çıkış rengi": "Custom exit color", "Yenileme hızı": "Refresh rate",
+  "Işıkların saniyede kaç kez güncelleneceği. Yüksek değer daha akıcı, biraz daha fazla işlemci kullanır.": "How many times per second the lights update. Higher is smoother but uses a little more CPU.",
+  "Oyun dışındayken genel ışık parlaklığı.": "Overall brightness when you're not in a game.",
+  "Çıkış rengi": "Exit color", "Uygulama kapanınca ışıklarda kalacak renk.": "The color your lights keep after RGB Sync closes.",
+  "Dil · Language": "Language · Dil", "Otomatik, Windows dilini kullanır.": "Automatic follows your Windows language.",
+  "Ses tekerleği": "Volume wheel", "Tekerlek tüm sesi kontrol etsin": "Let the wheel control all audio",
+  "SteelSeries Sonar açıkken klavyenin ses tekerleği sadece Game kanalını değiştirir. Bu açıkken tekerlek ve sessiz tuşu, sesin gerçekten çıktığı cihazı (hoparlör/kulaklık) kontrol eder; ses seviyesi OLED'de görünür.": "With SteelSeries Sonar running, the keyboard's volume wheel only changes the Game channel. Turn this on and the wheel and mute key control the device your sound actually comes out of (speakers or headphones), with the level shown on the OLED.",
+  "Kontrol edilen cihaz": "Controlled device", "Otomatik (şu an ses çıkan cihaz)": "Automatic (whatever is playing sound now)",
+  "Her tıkta": "Per click", "Tekerleğin her tıkında ses seviyesinin ne kadar değişeceği.": "How much the volume changes with each click of the wheel.",
+  // Ekran
+  "Ayna": "Mirror", "Klavye ekranın küçük bir kopyası gibi davranır.": "Your keyboard acts like a tiny copy of the screen.",
+  "Ambiyans": "Ambient", "Yumuşak geçişlerle ekranın genel rengi.": "The overall screen color, with soft transitions.",
+  "Açıkken ışıklar ekrandaki görüntüye göre renk alır.": "When on, the lights take their color from what's on screen.",
+  "Ne zaman": "When", "Tam ekran oyun ve videolarda veya her durumda.": "Only in full-screen games and videos, or all the time.",
+  "Sadece tam ekranda": "Full screen only", "Her zaman": "Always", "Görüntü": "Picture",
+  "Renklerin klavyeye nasıl aktarılacağı.": "How colors are carried over to the keyboard.",
+  "Doygunluk": "Saturation", "Renkleri daha canlı ya da daha sade yapar.": "Makes colors more vivid or more muted.",
+  "Gama": "Gamma", "Düşük değer koyu tonları açar, yüksek değer kontrastı artırır.": "Lower lifts dark tones, higher adds contrast.",
+  "Ekran senkronu sırasındaki ışık parlaklığı.": "Light brightness during screen sync.",
+  "Akıcılık / Yumuşatma": "Smoothing", "Düşük değer daha yumuşak geçiş, yüksek değer daha hızlı tepki verir.": "Lower is smoother, higher reacts faster.",
+  "Ekran örnekleme hızı": "Screen capture rate", "Ekranın saniyede kaç kez okunacağı.": "How many times per second the screen is sampled.",
+  // Müzik
+  "Ekolayzır": "Equalizer", "Her sütun bir frekans; bas solda, tiz sağda.": "Each column is a frequency: bass on the left, treble on the right.",
+  "Nabız": "Pulse", "Tüm klavye sesle birlikte parlar.": "The whole keyboard glows with the sound.",
+  "Dalga": "Ripple", "Her vuruşta ortadan halka yayılır.": "Each beat sends a ring out from the center.",
+  "Müzik rengi": "Music color", "Gökkuşağı": "Rainbow", "Müziğe tepki": "React to music",
+  "Bilgisayardan ses çalarken ışıklar müziğe göre hareket eder. Ses kesilince tema rengine döner.": "While your PC plays audio, the lights move with the music, then return to the theme color when it stops.",
+  "Efektlerin hangi renkte gösterileceği.": "Which color the effects use.",
+  "Öncelik sırası: oyunlar → Ekran senkronu (tam ekran) → Müzik → Tema rengi.": "Priority: games → Screen sync (full screen) → Music → Theme color.",
+  "Ses": "Audio", "Işıkların sese ne kadar ve nasıl tepki vereceği.": "How strongly and how the lights react to sound.",
+  "Hassasiyet": "Sensitivity", "Yüksek değer kısık seslerde de güçlü tepki verir.": "Higher reacts strongly even to quiet audio.",
+  "Sessizlik eşiği": "Silence threshold", "Bunun altındaki sesler müzik sayılmaz.": "Anything quieter than this doesn't count as music.",
+  "Yumuşatma": "Smoothing", "Vuruş parlaması": "Beat flash", "Bas vuruşlarında kısa bir parlama.": "A short flash on bass hits.",
+  "Fare de tepki versin": "Mouse reacts too", "Üst LED tiz, orta LED orta sesler, logo bas.": "Top LEDs follow treble, middle LEDs mids, the logo bass.",
+  // Cihazlar
+  "Kulaklık": "Headset", "Mouse pad": "Mouse pad", "Hoparlör": "Speakers", "Tam boy": "Full size",
+  "tuş başına RGB": "per-key RGB", "{n} bölge": "{n} zones",
+  "OpenRGB'yi açın ve SDK Server sekmesinden sunucuyu başlatın. Çoğu marka bu yolla çalışır.": "Open OpenRGB and start the server from the SDK Server tab. Most brands work this way.",
+  "SteelSeries GG açık olsun; klavye, fare, kulaklık ve OLED ekranlar kendiliğinden bulunur.": "Keep SteelSeries GG running; keyboards, mice, headsets and OLED screens are found automatically.",
+  "Razer Synapse açık olsun ve Chroma Connect modülü yüklü olsun.": "Keep Razer Synapse running with the Chroma Connect module installed.",
+  "G HUB açık olsun; ayarlarda diğer programların ışıkları kontrol etmesine izin verin (LIGHTSYNC SDK).": "Keep G HUB running and allow other programs to control lighting in its settings (LIGHTSYNC SDK).",
+  "iCUE açık olsun; Ayarlar'da \"SDK'yı etkinleştir\" seçeneğini açın.": "Keep iCUE running and turn on \"Enable SDK\" in its settings.",
+  "SUKI TKL klavyeler için yerleşik sürücü; ek program gerekmez.": "Built-in driver for SUKI TKL keyboards; nothing else to install.",
+  "Liste güncel": "List is up to date", "Cihaz servisine ulaşılamadı": "Couldn't reach the device service",
+  "Cihaz listesi uygulamanın yeni sürümüyle gelir. RGB Sync güncel ve açıksa birkaç saniye sonra tekrar deneyin.": "The device list comes with the newer app version. If RGB Sync is up to date and running, try again in a few seconds.",
+  "{n} cihaz bulundu, {c} bağlı": "{n} devices found, {c} connected", "Henüz cihaz yok": "No devices yet",
+  "Henüz cihaz bulunamadı": "No devices found yet",
+  "Aşağıdaki bağlantılardan cihazınıza uygun olanı açın, ilgili programı başlatın ve Yenile'ye basın.": "Turn on the connection that fits your gear below, start its app, then hit Refresh.",
+  "{name} ışıkları": "{name} lighting", "{b} üzerinden": "via {b}", "Cihazlarınız": "Your devices",
+  "Kapattığınız cihazların ışıklarına RGB Sync dokunmaz.": "RGB Sync leaves the lighting of devices you switch off alone.",
+  "Bilinmeyen cihaz": "Unknown device", "Desteklenmiyor": "Not supported",
+  "Bulunan ama henüz kullanılamayan": "Found but not usable yet",
+  "Bu cihazlar takılı, ama bir bağlantı üzerinden açılması gerekiyor.": "These are plugged in but need one of the connections below to work.",
+  "{n} cihaz": "{n} devices", "Çalışıyor": "Running", "Bulunamadı": "Not found",
+  "OpenRGB adresi": "OpenRGB address", "OpenRGB başka bir bilgisayarda çalışıyorsa adresini ve portunu yazın.": "If OpenRGB runs on another computer, enter its address and port.",
+  "Port": "Port", "Bağlantılar": "Connections",
+  "RGB Sync cihazlara bu programlar üzerinden ulaşır. Kullanmadıklarınızı kapatabilirsiniz.": "RGB Sync reaches your devices through these apps. Turn off the ones you don't use.",
+  // OLED
+  "OLED ekran önizlemesi": "OLED screen preview", "Önizleme ekranı": "Preview screen", "Önizleme (temsili) · 128×40": "Preview (illustrative) · 128×40",
+  "OLED ekranı kullan": "Use the OLED screen", "Klavyenin ekranında saat, şarkı, sistem ve oyun bilgilerini gösterir.": "Shows the time, current song, system and game info on your keyboard's screen.",
+  "Boşta yazısı": "Idle text", "Bilgisayar kullanılmadığında ekranda kayan yazı.": "Text that drifts across the screen while the PC is idle.",
+  "Bekleme süresi": "Idle after", "Bu süre boyunca klavye ve fare kullanılmazsa boşta ekranı açılır.": "The idle screen appears after this long without keyboard or mouse input.",
+  "{n} dk": "{n} min", "Ekran yanmasını önlemek için boşta yazısı yavaşça hareket eder.": "The idle text moves slowly to prevent screen burn-in.",
+  "Gösterilecekler": "What to show", "Saat ve tarih": "Time and date", "Çalan şarkı (Spotify)": "Now playing (Spotify)",
+  "Müzik çubukları": "Music bars", "İşlemci kullanımı": "CPU usage", "Maskot": "Mascot",
+  "Saat ekranında imleci gözleriyle takip eden, hızlı tıklayınca başı dönen, boştayken uyuyan küçük maskot. Açıkken işlemci göstergesinin yerini alır.": "A little mascot on the clock screen that follows your cursor with its eyes, gets dizzy when you click fast and sleeps when idle. Replaces the CPU meter when on.",
+  "League of Legends bilgileri": "League of Legends info",
+  "Maç arama süresi, şampiyon seçimi, can/mana, K/D/A, altın, süre, maç sonucu ve LP": "Queue time, champion select, health/mana, K/D/A, gold, game time, result and LP",
+  "Claude etkinliğini göster": "Show Claude activity",
+  "Coucou'nun kaydından Claude Code'un ne yaptığını okur: çalışıyor, izin bekliyor, bitti. Sadece okur.": "Reads what Claude Code is doing from Coucou's log: working, waiting for permission, done. Read-only.",
+  "OLED'de göster": "Show on OLED",
+  "Saat ekranında küçük Claude paneli; izin beklerken yanıp sönen uyarı; bitince süre ve araç sayısı.": "A small Claude panel on the clock screen, a blinking alert while it waits for permission, then time taken and tool count when done.",
+  "Işıklarda göster": "Show on lights",
+  "Çalışırken PrtSc/ScrLk/Pause turuncu nabız atar, izin beklerken klavye amber yanıp söner, bitince yeşil dalga. LoL maçı sırasında devre dışı.": "PrtSc/ScrLk/Pause pulse orange while it works, the keyboard blinks amber while it waits for permission, and a green wave plays when it's done. Off during LoL matches.",
+  "Ekranlı klavye bulunamadı": "No keyboard with a screen found",
+  "Bu sayfa, üzerinde küçük OLED ekran olan SteelSeries klavyeler (ör. Apex serisi) içindir. SteelSeries GG açıkken böyle bir klavye bağlarsanız ekran burada görünür. Ayarlarınız aşağıda saklı kalır.": "This page is for SteelSeries keyboards with a small OLED screen (such as the Apex series). Connect one while SteelSeries GG is running and it shows up here. Your settings below are kept.",
+  "Bu özellik, üzerinde OLED ekran olan bir SteelSeries klavye (ör. Apex serisi) ve açık SteelSeries GG gerektirir.": "This needs a SteelSeries keyboard with an OLED screen (such as the Apex series) and SteelSeries GG running.",
+  // Fare
+  "Üst": "Top", "Üstteki 2 LED": "Top 2 LEDs", "Orta": "Middle", "Ortadaki 2 LED": "Middle 2 LEDs", "Logo": "Logo",
+  "Avuç içindeki logo": "Palm logo", "Fare üzerindeki üç ışık bölgesi": "The three lighting zones on the mouse", "Kaynak {n}": "Source {n}",
+  "Şu an bağlı bir fare bulunamadı. Bu ayar, 3 ışık bölgeli fareler (ör. SteelSeries Rival 3) içindir.": "No mouse is connected right now. This setting is for mice with 3 lighting zones (such as the SteelSeries Rival 3).",
+  "Bölge sırası": "Zone order",
+  "Her fiziksel bölgenin hangi ışık kaynağını göstereceğini seçin. Aynı kaynağı seçerseniz iki bölge yer değiştirir.": "Pick which light source each physical zone shows. Picking a source that's already used swaps the two zones.",
+  // Oyunlar
+  "Can göstergesi": "Health bar", "Can, klavyede bir çubuk olarak görünür.": "Your health shows as a bar on the keyboard.",
+  "Zırh göstergesi": "Armor bar", "Mermi göstergesi": "Ammo bar", "Şarjördeki mermi azaldıkça çubuk kısalır.": "The bar shrinks as your magazine empties.",
+  "Mana göstergesi": "Mana bar", "Boost göstergesi": "Boost meter", "Boost miktarı klavyede çubuk olarak görünür.": "Your boost shows as a bar on the keyboard.",
+  "Bomba durumu": "Bomb status", "Bomba kurulunca ve imha edilince efekt.": "An effect when the bomb is planted and defused.",
+  "Flaş etkisi": "Flashbang effect", "Flaş bombasından etkilenince ekranla birlikte beyaza döner.": "Turns white along with your screen when you get flashed.",
+  "Yanma efekti": "Burning effect", "Öldürme efekti": "Kill effect", "Ölüm efekti": "Death effect",
+  "Raunt sonucu": "Round result", "Raunt kazanılınca veya kaybedilince renk.": "A color when a round is won or lost.",
+  "Maç sonucu": "Match result", "Para göstergesi": "Money bar", "Yetenek tuşları": "Ability keys",
+  "Yetenek tuşları, yeteneğin seviyesine göre yanar.": "Ability keys light up based on each ability's level.",
+  "Eşya tuşları": "Item keys", "Gündüz / gece": "Day / night", "Oyundaki gündüz ve gece döngüsüne göre ton.": "A tint that follows the in-game day/night cycle.",
+  "Takım renkleri": "Team colors", "Takımınızın rengini kullanır.": "Uses your team's color.",
+  "Gol efekti": "Goal effect", "Gol atılınca takım renginde parlama.": "A flash in the scoring team's color.",
+  "Devir ışıkları": "Rev lights", "Motor devri arttıkça üst sıra soldan sağa dolar.": "The top row fills left to right as the revs climb.",
+  "Vites ışıkları": "Shift lights", "Bayraklar": "Flags", "Sarı, mavi, kırmızı ve dama bayrakları klavyede görünür.": "Yellow, blue, red and chequered flags show on the keyboard.",
+  "DRS göstergesi": "DRS indicator", "Vites": "Gear", "Hız göstergesi": "Speed meter",
+  "Düşük can eşiği": "Low health threshold", "Kritik can eşiği": "Critical health threshold",
+  "Bu oyun sırasında ışık parlaklığı.": "Light brightness while playing this game.",
+  "Terörle mücadele rengi": "Counter-Terrorist color", "Terörist rengi": "Terrorist color", "Mavi takım": "Blue team", "Turuncu takım": "Orange team",
+  "Radiant rengi": "Radiant color", "Dire rengi": "Dire color", "Oyun bilgileri klavyenin ekranında da görünür.": "Game info also shows on the keyboard's screen.",
+  "Kurulum tamamlandı.": "Setup complete.", "Kurulum yapılamadı.": "Setup failed.", "{name} kuruldu": "{name} is set up",
+  "Kurulum yapılamadı: bağlantı yok": "Setup failed: no connection", "Bu oyun için tek seferlik bir kurulum gerekiyor.": "This game needs a one-time setup.",
+  "Kur": "Set up", "Seçenekler": "Options", "Riot Live Client Data API ve oyun istemcisi": "Riot Live Client Data API and the game client",
+  "Tüm ayarlar": "All settings",
+  "Adil oyun: yalnızca oyunların resmi olarak sunduğu veriler kullanılır. Oyun belleği okunmaz, oyuna hiçbir şey gönderilmez ve hiçbir şey otomatikleştirilmez.": "Fair play: only data the games officially provide is used. Game memory is never read, nothing is sent to the game and nothing is automated.",
+  "Desteklenen oyunlar": "Supported games", "Diğer oyunların listesi alınamadı": "Couldn't load the other games",
+  "Oyun entegrasyonları uygulamanın yeni sürümüyle gelir. RGB Sync güncel ve açıksa birkaç saniye sonra tekrar deneyin.": "Game integrations come with the newer app version. If RGB Sync is up to date and running, try again in a few seconds.",
+  "Başka oyun entegrasyonu yok": "No other game integrations yet", "Yeni oyunlar güncellemelerle eklenecek.": "More games will arrive with updates.",
+  "Oyun kapalı": "Not running",
+  // League
+  "League of Legends efektleri": "League of Legends effects", "Oyun ve istemci olaylarına göre ışıklar değişir.": "The lights change with game and client events.",
+  "Özellikler": "Features", "Skin renkleri": "Skin colors", "Seçtiğiniz skin'in renk paletini klavyeye yansıtır.": "Puts your selected skin's color palette on the keyboard.",
+  "Eşya slotları (1–6)": "Item slots (1–6)", "1–6 tuşları envanterdeki eşyaların rengini alır.": "Keys 1–6 take the colors of the items in your inventory.",
+  "Altın çubuğu": "Gold bar", "Hedef altına ne kadar yaklaştığınızı gösterir.": "Shows how close you are to your gold target.",
+  "Rün rengi": "Rune color", "Ana rün ağacınızın rengini kullanır.": "Uses the color of your primary rune tree.",
+  "Sihirdar büyüleri (D/F)": "Summoner spells (D/F)", "D ve F tuşları seçtiğin büyünün renginde yanar.": "D and F light up in the color of the spells you picked.",
+  "Seri efektleri": "Multikill effects", "Çift, üçlü, dörtlü ve beşli öldürmelerde efekt.": "Effects for double, triple, quadra and penta kills.",
+  "Takım savaşı": "Teamfights", "Yoğun çatışmalarda ışıklar hareketlenir.": "The lights get busy during big fights.",
+  "Takım arkadaşı ölümü": "Ally death", "Bir takım arkadaşınız öldüğünde kısa uyarı.": "A short alert when a teammate dies.",
+  "Harita tonu": "Map tint", "Bulunduğunuz bölgeye göre hafif renk tonu.": "A subtle tint based on where you are on the map.",
+  "Dirilme geri sayımı": "Respawn countdown", "Ölüyken dirilmeye kalan süreyi gösterir.": "Shows the time left until you respawn.",
+  "Dereceli LP sonucu": "Ranked LP result", "Maç sonunda kazanılan veya kaybedilen LP.": "LP gained or lost at the end of the game.",
+  "Lobi daveti": "Lobby invite", "Bir davet geldiğinde ışıklar yanıp söner.": "The lights blink when you get an invite.",
+  "Arkadaş çevrimiçi": "Friend online", "Bir arkadaşınız çevrimiçi olduğunda kısa bildirim.": "A short notice when a friend comes online.",
+  "Sihirdar seviyesi": "Summoner level", "İstemcide sihirdar seviyesi ilerlemesi.": "Summoner level progress in the client.",
+  "Fare göstergesi": "Mouse indicator", "Fare bölgeleri can, mana ve şampiyon rengini gösterir.": "Mouse zones show health, mana and your champion's color.",
+  "{k} yeteneği rengi": "{k} ability color", "Yükseltme rengi": "Upgrade color", "Yetenekler": "Abilities",
+  "Q/W/E/R tuşları yetenek seviyesine göre yanar (oyundaki yetenek çubuğu gibi).": "Q/W/E/R light up by ability rank (like the in-game ability bar).",
+  "Açılan yetenekler kendi renginde, seviye arttıkça daha parlak yanar.": "Learned abilities glow in their own color, brighter as they rank up.",
+  "Tuş renkleri": "Key colors", "Bir tuşa tıklayarak rengini değiştirin.": "Click a key to change its color.",
+  "Yetenek puanı harcanabildiğinde gösterilir.": "Shown when you have a skill point to spend.",
+  "Öğrenilmemiş yetenek parlaklığı": "Unlearned ability brightness", "Henüz öğrenilmemiş yeteneklerin parlaklığı.": "Brightness of abilities you haven't learned yet.",
+  "Eşikler ve zamanlama": "Thresholds and timing", "Düşük can": "Low health", "Can bu oranın altına düşünce uyarı rengi.": "Warning color when health drops below this.",
+  "Kritik can": "Critical health", "Can bu oranın altına düşünce kritik uyarı.": "Critical warning when health drops below this.",
+  "Düşük mana / enerji": "Low mana / energy", "Kaynak bu oranın altına düşünce uyarı.": "Warning when your resource drops below this.",
+  "Altın hedefi": "Gold target", "Altın çubuğunun dolması için gereken miktar.": "The amount that fills the gold bar.", "altın": "gold",
+  "Oyun içi taban parlaklık": "In-game base brightness", "Efektler dışında klavyenin oyun içi parlaklığı.": "Keyboard brightness in game, outside of effects.",
+  "Maç sonucu süresi": "Result duration", "Zafer veya bozgun efektinin ne kadar süreceği.": "How long the victory or defeat effect lasts.", "{n} sn": "{n} s",
+  "Renkler": "Colors", "Bir renge tıklayınca klavye ve farede kısa bir önizleme görünür.": "Click a color to see a quick preview on your keyboard and mouse.",
+  "Sadece Riot'un resmi oyun verisini ve istemciden okumayı kullanır; oyuna hiçbir şey göndermez.": "Uses only Riot's official game data and reads from the client; nothing is ever sent to the game.",
+  "Sıra ve seçim": "Queue and select", "Sırada": "In queue", "Sırada (2. renk)": "In queue (2nd color)", "Maç bulundu": "Match found",
+  "Takım": "Team", "Yasaklama": "Ban", "Şampiyon seçilmedi": "No champion picked", "Oyun": "Game", "Ölü": "Dead", "Mana": "Mana",
+  "Enerji": "Energy", "Öfke": "Fury", "Altın": "Gold", "Bilinmeyen eşya": "Unknown item", "Olaylar": "Events", "Öldürme": "Kill",
+  "Asist": "Assist", "İlk kan": "First blood", "Seviye atlama": "Level up", "As": "Ace", "Vadinin Alameti": "Rift Herald", "Baron": "Baron",
+  "Yapı yıkımı": "Structure destroyed", "Seri": "Streak", "Maç sonu": "End of game", "Zafer": "Victory", "Zafer (2. renk)": "Victory (2nd color)",
+  "Bozgun": "Defeat", "İstemci": "Client", "Davet": "Invite",
+  // Windows
+  "Windows ayarı uygulanamadı": "Couldn't apply the Windows setting", "Windows'a uygulandı": "Applied to Windows",
+  "Windows ayarı uygulanamadı: bağlantı yok": "Couldn't apply the Windows setting: no connection",
+  "Windows ayarlarına ulaşılamadı": "Couldn't reach the Windows settings",
+  "Bu sayfa uygulamanın yeni sürümüyle gelir. RGB Sync güncel ve açıksa birkaç saniye sonra tekrar deneyin.": "This page comes with the newer app version. If RGB Sync is up to date and running, try again in a few seconds.",
+  "Koyu": "Dark", "Tema": "Mode", "Uygulamalar": "Apps", "Pencereler ve uygulamalar için koyu veya açık görünüm.": "Dark or light look for windows and apps.",
+  "Windows": "Windows", "Görev çubuğu, Başlat menüsü ve bildirimler.": "Taskbar, Start menu and notifications.",
+  "Saydamlık efektleri": "Transparency effects", "Pencere ve menülerde yarı saydam arka plan.": "Translucent backgrounds in windows and menus.",
+  "Özel vurgu rengi": "Custom accent color", "Hazır renkler": "Preset colors",
+  "Hazır renklerden birini seçin ya da kendi renginizi belirleyin.": "Pick a preset or choose your own color.",
+  "Duvar kâğıdından otomatik seç": "Pick automatically from wallpaper", "Windows vurgu rengini duvar kâğıdınıza göre seçer.": "Windows picks the accent color from your wallpaper.",
+  "Vurgu rengi": "Accent color", "Başlat ve görev çubuğunda göster": "Show on Start and taskbar",
+  "Başlık çubuklarında ve pencere kenarlarında göster": "Show on title bars and window borders",
+  "Işıklar Windows vurgu rengini izler: burada vurgu rengini değiştirdiğinizde klavye ve fare de bu renge geçer.": "Your lights follow the Windows accent color: change it here and your keyboard and mouse switch to it too.",
+  "Doldur": "Fill", "Sığdır": "Fit", "Uzat": "Stretch", "Döşe": "Tile", "Ortala": "Center", "Yay": "Span",
+  "Duvar kâğıdı": "Wallpaper", "Şu anki resim": "Current picture", "Yerleşim": "Fit", "Resmin ekrana nasıl yerleşeceği.": "How the picture fills your screen.",
+  "Orijinal ayarlara dön": "Restore original settings",
+  "RGB Sync'in değişiklik yapmadan önce kaydettiği Windows ayarlarınızı geri yükler.": "Brings back the Windows settings RGB Sync saved before it changed anything.",
+  "Geri yükle": "Restore", "Geri yüklenemedi": "Couldn't restore", "Orijinal ayarlar geri yüklendi": "Original settings restored",
+  "Geri yüklenemedi: bağlantı yok": "Couldn't restore: no connection",
+  // About
+  "GitHub'da aç": "Open on GitHub",
+  "Klavye, fare ve diğer RGB cihazlarınızın ışıklarını oyunlara, müziğe, ekrana ve Windows tema rengine göre senkronize eder.": "Syncs the lighting on your keyboard, mouse and other RGB gear with your games, music, screen and Windows accent color.",
+  "Sürüm {v}": "Version {v}", "Proje": "Project", "Açık kaynak": "Open source",
+  "Kaynak kodu, hata bildirimleri ve yeni cihaz/oyun istekleri GitHub'da.": "Source code, bug reports and requests for new devices or games live on GitHub.",
+  "Lisans": "License", "Özgürce kullanabilir, değiştirebilir ve paylaşabilirsiniz.": "Free to use, modify and share.",
+  "Adil oyun ve gizlilik": "Fair play and privacy", "Adil oyun": "Fair play",
+  "Yalnızca oyunların resmi veri bağlantıları kullanılır. Oyun belleği okunmaz, oyuna girdi gönderilmez, hiçbir şey otomatikleştirilmez; bu yüzden hile koruma sistemleriyle çakışmaz.": "Only the games' official data connections are used. Game memory is never read, no input is sent to the game and nothing is automated, so it doesn't clash with anti-cheat.",
+  "Gizlilik": "Privacy", "Ayarlar yalnızca bu bilgisayarda kalır. Arayüz sadece yerel uygulamayla konuşur; internete veri gönderilmez.": "Settings stay on this computer. This window only talks to the local app; nothing is sent over the internet.",
+  "Ayar dosyası": "Settings file", "Bu sayfadaki tüm ayarlar config.json dosyasına kaydedilir ve yaklaşık 1 saniye içinde uygulanır.": "Everything on these pages is saved to config.json and applied within about a second.",
+  "Dil": "Language",
+  // status
+  "Önizleme": "Preview", "Oyunda": "In game", "Başlatılıyor": "Starting", "Bağlantı yok": "No connection",
+  "Uygulamaya ulaşılamıyor": "Can't reach the app", "RGB Sync kapalı olabilir. Birkaç saniyede bir yeniden deneniyor…": "RGB Sync may be closed. Retrying every few seconds…",
+  "bağlantı yok": "no connection", "yeniden deneniyor…": "retrying…", "Canlı renk": "Live color", "Önizleme temsilidir": "Preview is illustrative",
+  "Klavye + fare": "Keyboard + mouse", "Yalnız klavye": "Keyboard only", "Yalnız fare": "Mouse only", "Cihaz yok": "No devices",
+  "Durum: {label} — {sub}": "Status: {label} — {sub}",
+});
+
 boot();
 poll();
 </script>
