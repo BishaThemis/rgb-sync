@@ -9,10 +9,58 @@ import base64
 import io
 import json
 import os
+import re
 import ssl
+import time
 import urllib.request
 
 LOCKFILES = [r"C:\Riot Games\League of Legends\lockfile"]
+_LEAGUE_DIRS = [r"{d}:\Riot Games\League of Legends", r"{d}:\Program Files\Riot Games\League of Legends",
+                r"{d}:\Program Files (x86)\Riot Games\League of Legends", r"{d}:\Games\Riot Games\League of Legends",
+                r"{d}:\League of Legends"]
+
+
+def _league_dirs():
+    """League install folders: running client, Riot's install records, then the usual places."""
+    dirs = []
+    try:  # 1. the running client's own folder (process name + exe path only)
+        from games._util import process_path, processes
+        for pid, name in processes():
+            if name.lower() in ("leagueclientux.exe", "leagueclient.exe"):
+                p = process_path(pid)
+                if p:
+                    dirs.append(os.path.dirname(p))
+    except Exception:
+        pass
+    pd = os.environ.get("PROGRAMDATA", r"C:\ProgramData")
+    try:  # 2. Riot Client's list of installed products
+        with open(os.path.join(pd, "Riot Games", "RiotClientInstalls.json"), encoding="utf-8") as f:
+            data = json.load(f)
+        for k in (data.get("associated_client") or {}):
+            if "league" in k.lower():
+                dirs.append(os.path.normpath(k))
+    except (OSError, ValueError, AttributeError):
+        pass
+    try:  # 3. League's product settings
+        with open(os.path.join(pd, "Riot Games", "Metadata", "league_of_legends.live",
+                               "league_of_legends.live.product_settings.yaml"), encoding="utf-8") as f:
+            m = re.search(r'product_install_full_path:\s*"?([^"\r\n]+)', f.read())
+        if m:
+            dirs.append(os.path.normpath(m.group(1).strip()))
+    except OSError:
+        pass
+    for drive in "CDEFG":  # 4. common install folders
+        dirs += [t.format(d=drive) for t in _LEAGUE_DIRS]
+    out = []
+    for d in dirs:
+        if d and d.lower() not in (x.lower() for x in out):
+            out.append(d)
+    return out
+
+
+def discover_lockfiles():
+    """Existing League client lockfiles (the file only exists while the client runs)."""
+    return [p for p in (os.path.join(d, "lockfile") for d in _league_dirs()) if os.path.exists(p)]
 LIVE = "https://127.0.0.1:2999/liveclientdata"
 
 _ctx = ssl.create_default_context()
@@ -22,12 +70,34 @@ _ctx.verify_mode = ssl.CERT_NONE
 
 class LCU:
     def __init__(self, lockfiles=None):
-        self.lockfiles = lockfiles or LOCKFILES
+        self.configured = list(lockfiles or [])  # user's paths always win when they exist
         self.base = None
         self.auth = None
+        self._found, self._found_t = [], 0.0
+
+    @property
+    def lockfiles(self):
+        return self.candidates()
+
+    def candidates(self):
+        """Configured lockfiles that exist; otherwise auto-discovered ones (re-scanned at most every 10 s)."""
+        mine = [p for p in self.configured if os.path.exists(p)]
+        if mine:
+            return mine
+        found = [p for p in self._found if os.path.exists(p)]
+        if not found and time.time() - self._found_t > 10:
+            self._found_t = time.time()
+            try:
+                self._found = found = discover_lockfiles()
+            except Exception:
+                self._found = found = []
+        return found
+
+    def client_present(self):
+        return bool(self.candidates())
 
     def _connect(self):
-        for lf in self.lockfiles:
+        for lf in self.candidates():
             try:
                 with open(lf, encoding="utf-8") as f:
                     _name, _pid, port, pwd, proto = f.read().strip().split(":")

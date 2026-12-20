@@ -13,6 +13,11 @@ def log(msg):
     print(f"{time.strftime('%Y-%m-%d %H:%M:%S')}  {msg}", flush=True)
 
 
+# software a user needs for each backend (shown when a detected device is not lit yet)
+SOFTWARE = {"steelseries": "SteelSeries GG", "razer": "Razer Synapse (Chroma)", "logitech": "Logitech G HUB",
+            "corsair": "Corsair iCUE + iCUE SDK", "openrgb": "OpenRGB (SDK Server)", "suki": "SUKI"}
+
+
 class _Sender:
     def __init__(self, backend, manager):
         self.backend, self.manager = backend, manager
@@ -34,6 +39,7 @@ class _Sender:
         if names != sorted(d.name for d in self.devices):
             log(f"{self.backend.name}: " + (", ".join(names) if names else "cihaz yok"))
         self.devices = found
+        self.backend.found = found  # lets other backends (OpenRGB) avoid devices this one drives
         self.ok = bool(found)
         # nothing found: look again in 15 s (vendor app may start later); found: re-check every 60 s
         self.next_discover = time.time() + (60 if found else 15)
@@ -41,6 +47,9 @@ class _Sender:
     def _run(self):
         last, last_t, fails = None, 0.0, 0
         while not self.stopped:
+            if getattr(self.backend, "rediscover", False):
+                self.backend.rediscover = False
+                self.next_discover = 0
             if time.time() >= self.next_discover:
                 self._discover()
             self.event.wait(timeout=2)
@@ -69,6 +78,7 @@ class _Sender:
 
     def stop(self, color=None):
         self.stopped = True
+        self.backend.found = []
         try:
             self.backend.close(color)
         except Exception:
@@ -124,6 +134,46 @@ class DeviceManager:
         return [{"id": b.id, "name": b.name, "enabled": self.cfg.get("backends", {}).get(b.id, True),
                  "running": b.id in self.senders, "devices": len(self.senders[b.id].devices) if b.id in self.senders else 0}
                 for b in registry.backends(self.cfg)]
+
+    def detected(self):
+        """Keyboards / mice / headsets / mousepads plugged in (read-only HID scan, cached 5 s), each with what
+        drives it. Shape of one entry (see known.identify):
+          {"id": "hid:1038:1612", "vid": "1038", "pid": "1612", "product": "SteelSeries Apex 7",
+           "vendor": "SteelSeries", "model": "Apex 7", "name": "SteelSeries Apex 7", "type": "keyboard",
+           "layout": {"form": "full", "per_key": true}, "oled": true, "rgb": true, "known": true,
+           "backends": ["steelseries", "openrgb"],
+           "status": "active" | "needs_software" | "unknown" (not sure it has RGB) | "no_rgb" | "unsupported",
+           "driven_by": ["steelseries:keyboard"],          # device ids (manager.status()) lighting it
+           "hint": {"tr": "...", "en": "..."} | null}      # what to install / start when not active
+        """
+        from . import known
+        try:
+            found = known.detect_cached()
+        except Exception:
+            return []
+        devs = self.devices()
+        running = {bid for bid, s in self.senders.items() if s.devices}
+        out = []
+        for d in found:
+            vend = (d.get("vendor") or "").split(" ")[0].lower()
+            by = [x.id for x in devs if (x.hid and x.hid == d["id"]) or
+                  (not x.hid and x.kind == d["type"] and (x.vendor or "").split(" ")[0].lower() == vend)]
+            hint = None
+            if by:
+                status = "active"
+            elif d.get("rgb") is False:
+                status = "no_rgb"
+            elif d.get("backends"):
+                status = "needs_software" if d.get("rgb") else "unknown"  # unknown: may have no RGB at all
+                names = [SOFTWARE[b] for b in d["backends"] if b in SOFTWARE and b not in running]
+                if names:
+                    hint = {"tr": " veya ".join(names) + " gerekli",
+                            "en": " or ".join(names) + " needed"}
+            else:
+                status = "unsupported"
+            d.update(status=status, driven_by=by, hint=hint)
+            out.append(d)
+        return out
 
     def close(self, color=None):
         for s in self.senders.values():

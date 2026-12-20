@@ -287,7 +287,7 @@ class Oled:
     def render(self, now, league=None, analyzer=None, music_on=False):
         c = self.cfg
         img, d = _canvas()
-        in_game = league is not None and league.game is not None
+        in_game = (league is not None and league.game is not None) or bool(getattr(self, "game_lines", None))
         song_playing = self.media is not None and self.media.playing()
         bridge = getattr(self, "bridge", None)
         claude = self._claude_state()
@@ -298,6 +298,8 @@ class Oled:
         elif not in_game and idle_seconds() > c.get("idle_minutes", 5) * 60:
             self._idle(d, now)
         elif c.get("league", True) and league is not None and league.active() and self._league(d, now, league):
+            pass
+        elif c.get("games", True) and getattr(self, "game_lines", None) and self._game_lines(d, now, self.game_lines):
             pass
         elif claude and claude["state"] == "done":
             self._claude_done(d, claude)
@@ -358,7 +360,7 @@ class Oled:
     def _idle(self, d, now):
         """Moving name, so the OLED does not burn in."""
         self.label = "Boşta"
-        s = self.cfg.get("idle_text", "BishaThemis")[:20] or " "
+        s = self.cfg.get("idle_text", "RGB Sync")[:20] or " "
         mascot = self.cfg.get("mascot", True)
         font = F_MED if mascot else F_BIG
         tw = _text_w(d, s, font) + (38 if mascot else 0)  # sleeping mascot drifts along with the name
@@ -480,6 +482,22 @@ class Oled:
             _center(d, 22, name, F_SMALL)
         else:
             return False
+        return True
+
+    def _game_lines(self, d, now, lines):
+        """Other games (CS2, Dota 2, F1, ...): their oled_lines() = (title, detail[, bar 0..1])."""
+        try:
+            title, detail = str(lines[0] or ""), str(lines[1] or "")
+            frac = lines[2] if len(lines) > 2 else None
+        except (TypeError, IndexError):
+            return False
+        self.label = title[:24] or "Oyun"
+        _marquee(d, -2, title, F_MED, now)
+        _marquee(d, 13, detail, F_SMALL, now)
+        if frac is not None:
+            _bar(d, 0, 31, W, 8, float(frac))
+        else:
+            _center(d, 27, time.strftime("%H:%M"), F_TINY)
         return True
 
     def _game(self, d, now, lg, g):

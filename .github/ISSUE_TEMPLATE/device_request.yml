@@ -1,0 +1,40 @@
+name: Device request / Cihaz isteği
+description: Ask for support of a keyboard, mouse or other RGB device. / Bir RGB cihaz için destek iste.
+labels: [device]
+body:
+  - type: input
+    id: model
+    attributes:
+      label: Brand and model / Marka ve model
+      placeholder: ACME K70 Pro TKL
+    validations:
+      required: true
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type / Tür
+      options: [Keyboard, Mouse, Headset, Mousepad, Other]
+    validations:
+      required: true
+  - type: input
+    id: usbid
+    attributes:
+      label: USB VID:PID (optional)
+      description: Device Manager > device > Details > Hardware Ids, e.g. VID_1038&PID_1612
+  - type: dropdown
+    id: software
+    attributes:
+      label: Which software controls its lights today? / Işıklarını şu an hangi yazılım yönetiyor?
+      multiple: true
+      options: [OpenRGB, SteelSeries GG, Razer Synapse, Logitech G HUB, Corsair iCUE, Vendor's own app, None / Bilmiyorum]
+  - type: checkboxes
+    id: openrgb
+    attributes:
+      label: OpenRGB
+      options:
+        - label: I checked https://openrgb.org/devices.html and the device is listed there. / Cihaz OpenRGB listesinde var.
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes / Notlar
+      description: Per-key RGB? Number of mouse zones? OLED screen? Anything else that helps.

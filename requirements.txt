@@ -1,0 +1,3 @@
+# Runtime (Python 3.10+ on Windows 10/11). Everything else is the standard library + Windows APIs via ctypes.
+numpy>=1.24
+Pillow>=10.0

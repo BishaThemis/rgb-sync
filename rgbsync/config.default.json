@@ -51,7 +51,8 @@
     "music": true,
     "system": true,
     "league": true,
-    "visualizer": true
+    "visualizer": true,
+    "games": true
   },
   "league": {
     "enabled": true,
@@ -273,7 +274,8 @@
     },
     "disabled": [],
     "openrgb_host": "127.0.0.1",
-    "openrgb_port": 6742
+    "openrgb_port": 6742,
+    "openrgb_all": false
   },
   "games": {}
 }

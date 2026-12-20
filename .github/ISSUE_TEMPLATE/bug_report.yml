@@ -1,0 +1,44 @@
+name: Bug report / Hata bildirimi
+description: Something does not work as expected. / Bir şey beklendiği gibi çalışmıyor.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please remove personal data (names, in-game names, file paths) from logs and screenshots.
+        Teşekkürler! Lütfen log ve ekran görüntülerinden kişisel bilgileri (isim, oyun içi isim, dosya yolları) çıkar.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / Ne oldu?
+      description: What did you expect, what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Tekrar etme adımları
+      placeholder: "1. Open settings\n2. ..."
+  - type: input
+    id: version
+    attributes:
+      label: RGB Sync version / sürümü
+      description: Settings > About
+      placeholder: 2.0.0
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version / sürümü
+      placeholder: Windows 11 24H2
+  - type: textarea
+    id: devices
+    attributes:
+      label: Devices and vendor software / Cihazlar ve üretici yazılımı
+      placeholder: "Keyboard: ..., Mouse: ..., SteelSeries GG 80 / OpenRGB 0.9 / ..."
+  - type: textarea
+    id: log
+    attributes:
+      label: Log (last lines of %APPDATA%\RGB Sync\rgbsync.log)
+      render: text

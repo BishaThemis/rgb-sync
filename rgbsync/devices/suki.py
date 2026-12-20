@@ -10,6 +10,7 @@ class _Suki(Device):
     def __init__(self, kb):
         super().__init__("suki:tkl", "SUKI TKL RGB", "SUKI", KEYBOARD, {"form": "tkl", "per_key": True})
         self.kb = kb
+        self.hid = "hid:320F:5078"
 
     def show(self, frame, mouse):
         self.kb.frame(frame)

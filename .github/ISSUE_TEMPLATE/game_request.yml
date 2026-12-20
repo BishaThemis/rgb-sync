@@ -1,0 +1,26 @@
+name: Game request / Oyun isteği
+description: Ask for a new game integration. / Yeni bir oyun entegrasyonu iste.
+labels: [game]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        RGB Sync only uses **official** game data (APIs, telemetry, game state integration, log files the game writes).
+        It never reads game memory, injects, sends input or estimates hidden information. See the Fair play section of the README.
+        RGB Sync yalnızca **resmi** oyun verilerini kullanır; bellek okuma, enjeksiyon, girdi gönderme veya gizli bilgi tahmini yoktur.
+  - type: input
+    id: game
+    attributes:
+      label: Game / Oyun
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Official data source / Resmi veri kaynağı
+      description: Link to the game's official API, telemetry or log documentation, if you know one.
+  - type: textarea
+    id: ideas
+    attributes:
+      label: Effect ideas / Efekt fikirleri
+      placeholder: "Health on the F-row, flash on kill, ..."

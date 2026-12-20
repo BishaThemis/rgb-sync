@@ -28,6 +28,7 @@ class Device:
         # "per_key": bool}. Mice: {"zones": n}. Anything: optional "leds": [{"x": 0..1, "y": 0..1}].
         self.layout = layout or {}
         self.has_oled = False     # 128x40 SteelSeries screen
+        self.hid = None           # "hid:VVVV:PPPP" of the matching detected USB device (known.detect), if any
 
     def show(self, frame, mouse):
         """frame: 128 (r, g, b) canvas slots. mouse: [top, middle, bottom] colours."""
@@ -38,7 +39,7 @@ class Device:
 
     def info(self):
         return {"id": self.id, "name": self.name, "vendor": self.vendor, "type": self.kind,
-                "backend": self.backend, "layout": self.layout, "oled": self.has_oled}
+                "backend": self.backend, "layout": self.layout, "oled": self.has_oled, "hid": self.hid}
 
 
 class Backend:

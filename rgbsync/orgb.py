@@ -6,6 +6,7 @@ REQUEST_CONTROLLER_COUNT = 0
 REQUEST_CONTROLLER_DATA = 1
 REQUEST_PROTOCOL_VERSION = 40
 SET_CLIENT_NAME = 50
+DEVICE_LIST_UPDATED = 100
 RGBCONTROLLER_UPDATELEDS = 1050
 RGBCONTROLLER_SETCUSTOMMODE = 1100
 RGBCONTROLLER_UPDATEMODE = 1101
@@ -33,6 +34,17 @@ class Reader:
 
 class Mode:
     pass
+
+
+class Zone:
+    pass
+
+
+# controller.type values (OpenRGB device_type enum)
+TYPES = {0: "motherboard", 1: "dram", 2: "gpu", 3: "cooler", 4: "ledstrip", 5: "keyboard", 6: "mouse",
+         7: "mousemat", 8: "headset", 9: "headset_stand", 10: "gamepad", 11: "light", 12: "speaker",
+         13: "virtual", 14: "storage", 15: "case", 16: "microphone", 17: "accessory", 18: "keypad"}
+ZONE_SINGLE, ZONE_LINEAR, ZONE_MATRIX = 0, 1, 2
 
 
 class Controller:
@@ -67,15 +79,25 @@ class Controller:
             m.color_mode = r.u32()
             m.colors = [r.u32() for _ in range(r.u16())]
             self.modes.append(m)
-        self.zones = []
+        self.zones = []          # (name, type, led count) - kept as before for older callers
+        self.zone_info = []      # Zone objects with .start (first LED index) and .matrix (rows of LED index|None)
+        start = 0
         for _ in range(r.u16()):
             name = r.s(); ztype = r.i32()
             lmin, lmax, count = r.u32(), r.u32(), r.u32()
             mlen = r.u16()
+            matrix = None
             if mlen:
                 h, w = r.u32(), r.u32()
+                vals = struct.unpack_from("<%dI" % (h * w), r.d, r.o)
                 r.o += h * w * 4
+                # values are LED indices inside the zone; 0xFFFFFFFF = no LED at this cell
+                matrix = [[None if v == 0xFFFFFFFF else v for v in vals[y * w:(y + 1) * w]] for y in range(h)]
             self.zones.append((name, ztype, count))
+            z = Zone()
+            z.name, z.type, z.count, z.start, z.matrix = name, ztype, count, start, matrix
+            self.zone_info.append(z)
+            start += count
         self.leds = []
         for _ in range(r.u16()):
             self.leds.append(r.s()); r.u32()
@@ -83,9 +105,11 @@ class Controller:
 
 
 class OpenRGB:
-    def __init__(self, host="127.0.0.1", port=6742, name="RGB Sync"):
-        self.sock = socket.create_connection((host, port), timeout=5)
+    def __init__(self, host="127.0.0.1", port=6742, name="RGB Sync", timeout=5):
+        self.timeout = timeout
+        self.sock = socket.create_connection((host, port), timeout=timeout)
         self.proto = 0
+        self.list_changed = False
         self._send(0, REQUEST_PROTOCOL_VERSION, struct.pack("<I", CLIENT_PROTOCOL))
         _, _, data = self._recv()
         self.proto = min(CLIENT_PROTOCOL, struct.unpack("<I", data)[0])
@@ -104,11 +128,41 @@ class OpenRGB:
         return buf
 
     def _recv(self):
+        while True:
+            hdr = self._recvn(16)
+            if hdr[:4] != b"ORGB":
+                raise ValueError("bad header")
+            dev, pid, size = struct.unpack("<III", hdr[4:])
+            data = self._recvn(size)
+            if pid == DEVICE_LIST_UPDATED:  # unsolicited: devices were added/removed on the server
+                self.list_changed = True
+                continue
+            return dev, pid, data
+
+    def poll_changes(self):
+        """True if the server announced a device list change since the last call (never blocks long)."""
+        try:
+            while True:
+                self.sock.settimeout(0.0)
+                try:
+                    peek = self.sock.recv(16, socket.MSG_PEEK)
+                except (BlockingIOError, InterruptedError, socket.timeout):
+                    break
+                if not peek:
+                    raise ConnectionError("OpenRGB server closed the connection")
+                self.sock.settimeout(self.timeout)
+                self._recv_any()
+        finally:
+            self.sock.settimeout(self.timeout)
+        changed, self.list_changed = self.list_changed, False
+        return changed
+
+    def _recv_any(self):
         hdr = self._recvn(16)
-        if hdr[:4] != b"ORGB":
-            raise ValueError("bad header")
         dev, pid, size = struct.unpack("<III", hdr[4:])
-        return dev, pid, self._recvn(size)
+        self._recvn(size)
+        if pid == DEVICE_LIST_UPDATED:
+            self.list_changed = True
 
     def controllers(self):
         self._send(0, REQUEST_CONTROLLER_COUNT)

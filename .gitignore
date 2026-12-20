@@ -1,14 +1,35 @@
+# Python
 __pycache__/
 *.pyc
+*.pyo
+.venv/
+venv/
+
+# Logs and temp files
 *.log
 *.tmp
+
+# Personal settings / captures (never commit these)
 rgbsync/config.json
 rgbsync/live_sample.json
+live_sample.json
+windows-theme-backup.json
+*.pcap
+*.pcapng
+
+# Build output (PyInstaller, Inno Setup, .NET launcher)
+build/
+dist/
+*.spec.bak
 launcher/bin/
 launcher/obj/
 launcher/publish/
 /RGB Sync.exe
 /app.py
 oled_images/
-build/
-dist/
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

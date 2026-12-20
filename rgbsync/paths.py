@@ -31,12 +31,23 @@ def _merge(defaults, user):
     return out
 
 
+def _legacy_configs():
+    """Settings written by earlier/dev runs: Microsoft Store Python redirects %APPDATA% writes into its own
+    package folder, and very old versions kept config.json next to app.py."""
+    import glob
+    local = os.environ.get("LOCALAPPDATA") or ""
+    yield from glob.glob(os.path.join(local, "Packages", "PythonSoftwareFoundation.Python.*", "LocalCache",
+                                      "Roaming", "RGB Sync", "config.json"))
+    yield os.path.join(APP_DIR, "config.json")
+
+
 def load_config():
     os.makedirs(DATA_DIR, exist_ok=True)
     if not os.path.exists(CONFIG):
-        legacy = os.path.join(APP_DIR, "config.json")  # settings from before the move to %APPDATA%
-        if os.path.exists(legacy):
-            shutil.copyfile(legacy, CONFIG)
+        for legacy in _legacy_configs():
+            if os.path.exists(legacy):
+                shutil.copyfile(legacy, CONFIG)
+                break
     defaults = {}
     if os.path.exists(DEFAULT_CONFIG):
         with open(DEFAULT_CONFIG, encoding="utf-8") as f:

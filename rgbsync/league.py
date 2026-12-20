@@ -101,6 +101,8 @@ class League:
         return False
 
     def update(self, now):
+        if isinstance(self.lcu, LCU):  # settings may have been reloaded
+            self.lcu.configured = list(self.cfg.get("lockfiles") or [])
         if self._due("phase", 0.5, now):
             prev = self.phase
             self.phase = self.lcu.phase()
@@ -121,7 +123,7 @@ class League:
         if self.game or self.phase in ("GameStart", "InProgress", "Reconnect"):
             live_every = 0.34
         elif self.phase is None and isinstance(self.lcu, LCU) \
-                and not any(os.path.exists(p) for p in self.cfg.get("lockfiles", [])):
+                and not self.lcu.client_present():
             live_every = 10.0  # League client is not even running: barely look (practice tool still found)
         else:
             live_every = 3.0

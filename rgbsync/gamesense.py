@@ -24,8 +24,10 @@ def _address():
 
 
 class GameSense:
-    def __init__(self, zones=None, keyboard=False):
-        """keyboard=True also drives a SteelSeries per-key keyboard (e.g. Apex 7) with a 22x6 bitmap."""
+    def __init__(self, zones=None, keyboard=False, zoned_keyboard=False):
+        """keyboard=True also drives a SteelSeries per-key keyboard (e.g. Apex 7) with a 22x6 bitmap.
+        zoned_keyboard=True drives a zoned keyboard (Apex 3 / 100 / 150 / 300) with the keyboard's average
+        colour on its standard "keyboard" zones (frame key "kb")."""
         self.keyboard = keyboard
         self.base = _address()
         self.post("/game_metadata", {"game": GAME, "game_display_name": "RGB Sync", "developer": "local",
@@ -38,6 +40,10 @@ class GameSense:
                     for d, z in self.zones]
         if keyboard:
             handlers.append({"device-type": "rgb-per-key-zones", "mode": "bitmap"})
+        if zoned_keyboard:
+            for z in ("function-keys", "main-keyboard", "keypad"):
+                handlers.append({"device-type": "keyboard", "zone": z, "mode": "context-color",
+                                 "context-frame-key": "kb"})
         self.post("/bind_game_event", {"game": GAME, "event": EVENT, "min_value": 0, "max_value": 100,
                                        "value_optional": True, "handlers": handlers})
         # OLED screen (Apex 7 and other 128x40 SteelSeries screens): a dynamic 1-bit picture per event
@@ -50,11 +56,15 @@ class GameSense:
         return self.post("/game_event", {"game": GAME, "event": "OLED", "data": {
             "value": random.randint(0, 100), "frame": {"image-data-128x40": image640}}})
 
-    def post(self, path, obj):
+    def post(self, path, obj, timeout=None):
+        """Events use a short timeout (a busy GG must not stall the lights); registration calls - which GG
+        can be slow to answer while a game is loading - get a longer one."""
+        if timeout is None:
+            timeout = 2 if path in ("/game_event", "/game_heartbeat") else 6
         req = urllib.request.Request(self.base + path, data=json.dumps(obj).encode(),
                                      headers={"Content-Type": "application/json"}, method="POST")
         try:
-            with urllib.request.urlopen(req, timeout=2) as r:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
                 return r.status, r.read().decode()
         except urllib.error.HTTPError as e:
             return e.code, e.read().decode()
@@ -73,7 +83,7 @@ class GameSense:
     def color(self, r, g, b):
         return self.zone_colors([(r, g, b)] * 3)
 
-    def zone_colors(self, zones, bitmap=None):
+    def zone_colors(self, zones, bitmap=None, kb=None):
         """zones: 3 colors for zone one/two/three; single-zone devices get their average.
         bitmap: 132 [r, g, b] cells (22 x 6, row-major) for a per-key keyboard."""
         avg = tuple(int(sum(z[k] for z in zones) / len(zones)) for k in range(3))
@@ -84,6 +94,7 @@ class GameSense:
         frame = {"c": rgb(avg), "z1": rgb(zones[0]), "z2": rgb(zones[1]), "z3": rgb(zones[2])}
         if bitmap is not None:
             frame["bitmap"] = bitmap
+        frame["kb"] = rgb(kb if kb is not None else avg)
         # value must change between events or GG may ignore repeats
         return self.post("/game_event", {"game": GAME, "event": EVENT, "data": {
             "value": random.randint(0, 100), "frame": frame}})

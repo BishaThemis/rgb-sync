@@ -8,7 +8,6 @@ Run:  python app.py           normal (autostart uses pythonw, logs to rgbsync.lo
       python app.py --sim     scripted League session without the game, to check every effect
 """
 import ctypes
-import json
 import math
 import os
 import sys
@@ -110,7 +109,7 @@ def register_routes(manager, games):
 
     @webui.route("GET", "/api/devices")
     def _devices(m, body):
-        return 200, {"devices": manager.status(), "backends": manager.backends_status()}
+        return 200, {"devices": manager.status(), "backends": manager.backends_status(), "detected": manager.detected()}
 
     @webui.route("GET", "/api/games")
     def _games(m, body):
@@ -124,13 +123,6 @@ def register_routes(manager, games):
         return 200, g.install()
 
 
-def single_instance():
-    ctypes.windll.kernel32.CreateMutexW(None, False, "Local\\RGBSyncSingleInstance")
-    if ctypes.windll.kernel32.GetLastError() == 183:  # ERROR_ALREADY_EXISTS
-        log("zaten calisiyor, cikiliyor")
-        sys.exit(0)
-
-
 # ---------------------------------------------------------------- main
 def main():
     if sys.stdout is None:  # started hidden with pythonw: log to a file next to the script
@@ -138,7 +130,9 @@ def main():
         sys.stdout = sys.stderr = open(paths.LOG, "a", encoding="utf-8", buffering=1)
     sim = "--sim" in sys.argv
     if not sim:
-        single_instance()
+        import window
+        if not window.startup(sys.argv):  # already running: its settings window was opened instead
+            return
     if sim:
         import simulate
         league = simulate.make_league(CFG, os.path.join(HERE, "champ_colors.json"))
@@ -159,6 +153,8 @@ def main():
     games = Games(CFG)
     games.start()
     register_routes(dev, games)
+    import wintheme
+    wintheme.register(webui)
     import volume_bridge
     bridge = volume_bridge.VolumeBridge(CFG.setdefault("bridge", {"enabled": True, "target": "auto", "step": 2}))
     webui.STATE.devices = bridge.device_names
