@@ -6,7 +6,7 @@ Issues and pull requests can be written in English or Turkish.
 ## Getting started
 
 ```powershell
-git clone https://github.com/<you>/rgb-sync.git
+git clone https://github.com/BishaThemis/rgb-sync.git
 cd rgb-sync
 python -m pip install -r requirements-dev.txt
 python rgbsync\app.py --settings     # run from source and open the settings window

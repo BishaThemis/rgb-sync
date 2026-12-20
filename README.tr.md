@@ -103,7 +103,7 @@ ayarların silinmez.
 Gerekenler: Windows 10/11, Python 3.10 veya üstü.
 
 ```powershell
-git clone https://github.com/<sen>/rgb-sync.git
+git clone https://github.com/BishaThemis/rgb-sync.git
 cd rgb-sync
 python -m pip install -r requirements.txt
 python rgbsync\app.py              # çalıştır (durdurmak için Ctrl+C), ayarlar: http://127.0.0.1:47820

@@ -100,7 +100,7 @@ your default browser. Uninstall from *Settings > Apps*; your settings in `%APPDA
 Requirements: Windows 10/11, Python 3.10 or newer.
 
 ```powershell
-git clone https://github.com/<you>/rgb-sync.git
+git clone https://github.com/BishaThemis/rgb-sync.git
 cd rgb-sync
 python -m pip install -r requirements.txt
 python rgbsync\app.py              # run (Ctrl+C to stop), settings at http://127.0.0.1:47820

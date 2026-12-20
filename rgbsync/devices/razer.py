@@ -138,7 +138,7 @@ class Razer(Backend):
         try:
             r = _request("POST", INIT_URL, {
                 "title": "RGB Sync", "description": "Keyboard + mouse lighting in sync",
-                "author": {"name": "RGB Sync", "contact": "https://github.com/"},
+                "author": {"name": "RGB Sync", "contact": "https://github.com/BishaThemis/rgb-sync"},
                 "device_supported": ["keyboard", "mouse", "mousepad", "headset"], "category": "application"},
                 timeout=1.0)
         except (OSError, urllib.error.URLError, ValueError):
