@@ -137,7 +137,7 @@ def main():
         import simulate
         league = simulate.make_league(CFG, os.path.join(HERE, "champ_colors.json"))
     else:
-        league = League(CFG, os.path.join(HERE, "champ_colors.json"))
+        league = League(CFG, paths.data_file("champ_colors.json"))
     league.start_polling()
     import audio
     import music

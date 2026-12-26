@@ -4,7 +4,7 @@
 ; Output: dist\RGB-Sync-Setup-<version>.exe
 
 #ifndef AppVersion
-  #define AppVersion "2.0.0"
+  #define AppVersion "2.0.1"
 #endif
 #define AppName "RGB Sync"
 #define AppExe "RGB Sync.exe"

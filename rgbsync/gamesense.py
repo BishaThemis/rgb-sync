@@ -2,8 +2,8 @@
 import json
 import os
 import random
-import urllib.error
-import urllib.request
+
+import keepalive
 
 GAME = "RGBSYNC"
 EVENT = "COLOR"
@@ -61,13 +61,8 @@ class GameSense:
         can be slow to answer while a game is loading - get a longer one."""
         if timeout is None:
             timeout = 2 if path in ("/game_event", "/game_heartbeat") else 6
-        req = urllib.request.Request(self.base + path, data=json.dumps(obj).encode(),
-                                     headers={"Content-Type": "application/json"}, method="POST")
-        try:
-            with urllib.request.urlopen(req, timeout=timeout) as r:
-                return r.status, r.read().decode()
-        except urllib.error.HTTPError as e:
-            return e.code, e.read().decode()
+        status, body = keepalive.request("POST", self.base + path, json.dumps(obj).encode(), timeout)
+        return status, body.decode()
 
     def probe_zones(self):
         ok = []

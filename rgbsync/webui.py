@@ -16,7 +16,7 @@ import paths
 
 UI = paths.app_file("ui", "index.html")
 CONFIG = paths.CONFIG
-VERSION = "2.0.0-dev"
+VERSION = "2.0.1"
 ROUTES = {}  # (method, regex) -> fn(match, body) -> (code, obj); registered by the app with route()
 
 

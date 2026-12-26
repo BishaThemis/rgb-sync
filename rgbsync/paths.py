@@ -23,6 +23,15 @@ def app_file(*parts):
     return os.path.join(APP_DIR, *parts)
 
 
+def data_file(name):
+    """A per-user copy of one of the program's own files, for files the app updates while running."""
+    path = os.path.join(DATA_DIR, name)
+    if not os.path.exists(path) and os.path.exists(app_file(name)):
+        os.makedirs(DATA_DIR, exist_ok=True)
+        shutil.copyfile(app_file(name), path)
+    return path
+
+
 def _merge(defaults, user):
     """User values win; keys missing from the user's file come from the defaults (also nested)."""
     out = dict(defaults)

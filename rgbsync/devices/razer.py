@@ -12,8 +12,8 @@ because the REST API does not list devices. Returns [] quietly when Synapse / Ch
 """
 import json
 import time
-import urllib.error
-import urllib.request
+
+import keepalive
 
 from . import canvas, known
 from .base import HEADSET, KEYBOARD, MOUSE, MOUSEPAD, Backend, Device
@@ -74,11 +74,11 @@ def bgr(c):
 
 def _request(method, url, obj=None, timeout=1.5):
     data = json.dumps(obj).encode() if obj is not None else None
-    req = urllib.request.Request(url, data=data, method=method, headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        body = r.read().decode() or "{}"
+    status, body = keepalive.request(method, url, data, timeout)
+    if status >= 400:
+        raise OSError(f"Chroma answered HTTP {status}")
     try:
-        return json.loads(body)
+        return json.loads(body.decode() or "{}")
     except ValueError:
         return {}
 
@@ -141,7 +141,7 @@ class Razer(Backend):
                 "author": {"name": "RGB Sync", "contact": "https://github.com/BishaThemis/rgb-sync"},
                 "device_supported": ["keyboard", "mouse", "mousepad", "headset"], "category": "application"},
                 timeout=1.0)
-        except (OSError, urllib.error.URLError, ValueError):
+        except (OSError, ValueError):
             return []  # Synapse / Chroma SDK not running
         self.uri = r.get("uri")
         if not self.uri:
